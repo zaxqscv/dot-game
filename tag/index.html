@@ -1029,13 +1029,15 @@ function clientTick(dt){MP.idelay=MP.nr&&MP.nr.link&&MP.nr.link()==='dc'?110:(MP
  const hp=findHost();if(!hp){if(state!=='end'){mpLeave();toast('방장이 나가서 게임이 끝났어요',2.5)}return}
  const st=hp.presence&&hp.presence.st;if(st&&st!==MP.lastSt){MP.lastSt=st;if(st.sd!==undefined&&st.ro){if(st.sd!==MP.curSd&&(st.ph==='play'||st.ph==='count')&&st.ro.some(r=>r[0]===myPeer())){startClient(st);return}applyState(st)}}
  if(state==='end'||!player)return;
- const e=player;if(e.hpv!==undefined&&e.hpv!==e.pv){e.pv=e.hpv;e.x=e.hpos[0];e.y=e.hpos[1]}
+ const e=player;if(e.hpv!==undefined&&e.hpv!==e.pv){e.pv=e.hpv;e.x=e.hpos[0];e.y=e.hpos[1];e.hist=[]}
+ const nowT=performance.now();e.hist=e.hist||[];e.hist.push([nowT,e.x,e.y]);while(e.hist.length&&nowT-e.hist[0][0]>2500)e.hist.shift();
+ const nearH=r=>{if(!e.hpos)return true;const hx=e.hpos[0],hy=e.hpos[1];for(const q of e.hist)if(Math.hypot(q[1]-hx,q[2]-hy)<r)return true;return false};
  const v=inputVec();
  if(state==='play'&&e.cfree&&!e.out){if(v.x||v.y){e.ang=Math.atan2(v.y,v.x);const sp=(e.csp||BASE)*dt;e.x+=v.x*sp;e.y+=v.y*sp;e.walk+=dt*12;e.face+=(clamp(v.x*1.5,-1,1)-e.face)*Math.min(1,dt*8)}e.moving=!!(v.x||v.y);
   if(e.roof>0){e.x=clamp(e.x,BX+12,BX+BW-12);e.y=clamp(e.y,BY+12,BY+BH-12)}else if(e.fx.ghost>0){e.x=clamp(e.x,e.r,W-e.r);e.y=clamp(e.y,e.r,H-e.r)}else resolve(e);
   if(e.jailed){e.x=clamp(e.x,JR.x+e.r,JR.x+JR.w-e.r);e.y=clamp(e.y,JR.y+e.r,JR.y+JR.h-e.r)}
-  if(e.hpos&&Math.hypot(e.hpos[0]-e.x,e.hpos[1]-e.y)>240){e.x=e.hpos[0];e.y=e.hpos[1]}}
- else if(e.hpos){e.x+=(e.hpos[0]-e.x)*Math.min(1,dt*15);e.y+=(e.hpos[1]-e.y)*Math.min(1,dt*15);e.moving=false}
+  if(e.hpos&&!nearH(70)&&Math.hypot(e.hpos[0]-e.x,e.hpos[1]-e.y)>120){e.badT=(e.badT||0)+dt;if(e.badT>1.2){e.x=e.hpos[0];e.y=e.hpos[1];e.hist=[];e.badT=0}}else e.badT=0}
+ else if(e.hpos){if(!nearH(50)){e.x+=(e.hpos[0]-e.x)*Math.min(1,dt*15);e.y+=(e.hpos[1]-e.y)*Math.min(1,dt*15)}e.moving=false}
  {const rt=performance.now()-MP.idelay;for(const o of ents){if(o===e||o.tx==null)continue;const B=o.buf;let gx=o.tx,gy=o.ty;
   if(B&&B.length){if(rt<=B[0][0]){gx=B[0][1];gy=B[0][2]}else{let k=B.length-1;while(k>0&&B[k-1][0]>rt)k--;const q=B[k],pq=B[k-1];if(pq&&rt<q[0]){const u=(rt-pq[0])/Math.max(1,q[0]-pq[0]);gx=pq[1]+(q[1]-pq[1])*u;gy=pq[2]+(q[2]-pq[2])*u}else{gx=q[1];gy=q[2]}}}
   if(Math.hypot(gx-o.x,gy-o.y)>260){o.x=gx;o.y=gy}else{o.x+=(gx-o.x)*Math.min(1,dt*20);o.y+=(gy-o.y)*Math.min(1,dt*20)}}}
