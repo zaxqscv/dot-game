@@ -1067,19 +1067,21 @@ const P2P={join(name){return new Promise(async(resolve,reject)=>{
  let sawHost=false;
  c.onmsg=(t,o)=>{if(Q.closed||!o||typeof o!=='object')return;
   if(host){if(t===base+'all'){if(o.h!==me)sawHost=true;return}
-   if(t.startsWith(base+'p/')){const id=t.slice(base.length+2);if(!/^u[a-z0-9]{1,12}$/.test(id))return;if(o.bye){delete Q.table[id];delete Q.seen[id];Q.tdirty=true;return}if(!o.p||typeof o.p!=='object'||Array.isArray(o.p))return;if(!Q.table[id]&&Object.keys(Q.table).length>=6)return;const p={...o.p};delete p.host;Q.table[id]=Object.freeze(p);Q.seen[id]=Date.now();Q.tdirty=true}}
-  else if(t===base+'all'&&o.p&&typeof o.p==='object'&&typeof o.h==='string'){sawHost=true;Q.hostAt=Date.now();const tb={};for(const k in o.p)tb[k]=k===me?Object.freeze(cp(Q.pres)):Object.freeze(o.p[k]);if(!tb[me])tb[me]=Object.freeze(cp(Q.pres));Q.table=tb;rebuild()}};
+   if(t.startsWith(base+'p/')){const id=t.slice(base.length+2);if(!/^u[a-z0-9]{1,12}$/.test(id))return;if(o.bye){delete Q.table[id];delete Q.seen[id];Q.tdirty=true;return}if(!o.p||typeof o.p!=='object'||Array.isArray(o.p))return;if(!Q.table[id]&&Object.keys(Q.table).length>=2)return;const p={...o.p};delete p.host;Q.table[id]=Object.freeze(p);Q.seen[id]=Date.now();Q.tdirty=true}}
+  else if(t===base+'all'&&o.p&&typeof o.p==='object'&&typeof o.h==='string'){sawHost=true;Q.hostAt=Date.now();if(o.p[me])Q.inRoom=true;Q.full=!!o.f;const tb={};for(const k in o.p)tb[k]=k===me?Object.freeze(cp(Q.pres)):Object.freeze(o.p[k]);if(!tb[me])tb[me]=Object.freeze(cp(Q.pres));Q.table=tb;rebuild()}};
  const sub=()=>{c.sub(base+'all');if(host)c.sub(base+'p/+')};sub();
  const tick=()=>{if(Q.closed)return;const now=Date.now();
   if(host){for(const id in Q.seen)if(now-Q.seen[id]>5000){delete Q.seen[id];delete Q.table[id];Q.tdirty=true}
    let ch=Q.tdirty;if(Q.dirty){Q.table[me]=Object.freeze(cp(Q.pres));Q.dirty=false;ch=true}
-   if(ch||now-Q.lastSend>1000){Q.tdirty=false;Q.lastSend=now;if(ch)rebuild();Q.c.pub(base+'all',{h:me,p:Q.table})}}
+   if(ch||now-Q.lastSend>1000){Q.tdirty=false;Q.lastSend=now;if(ch)rebuild();Q.c.pub(base+'all',{h:me,p:Q.table,f:Object.keys(Q.table).length>=2?1:0})}}
   else{if(Q.hostAt&&now-Q.hostAt>6000){Q.table={};Q.table[me]=Object.freeze(cp(Q.pres));Q.hostAt=0;rebuild()}
    if(Q.dirty||now-Q.lastSend>1000){Q.dirty=false;Q.lastSend=now;Q.c.pub(base+'p/'+me,{p:Q.pres})}}};
  if(host){await new Promise(r=>setTimeout(r,1200));if(sawHost){c.close();return reject({type:'unavailable-id'})}
   Q.table[me]=Object.freeze(cp(Q.pres));Q.timer=setInterval(tick,66);rebuild();resolve(api)}
  else{Q.timer=setInterval(tick,50);const t0=Date.now();while(!sawHost&&Date.now()-t0<8000)await new Promise(r=>setTimeout(r,200));
-  if(!sawHost){Q.closed=true;clearInterval(Q.timer);c.close();return reject({type:'peer-unavailable'})}resolve(api)}
+  if(!sawHost){Q.closed=true;clearInterval(Q.timer);c.close();return reject({type:'peer-unavailable'})}
+  const t1=Date.now();while(!Q.inRoom&&Date.now()-t1<4000)await new Promise(r=>setTimeout(r,200));
+  if(!Q.inRoom&&Q.full){Q.closed=true;clearInterval(Q.timer);c.close();return reject({type:'full'})}resolve(api)}
 })}};
 
 function mpOpen(){MP.err='';show('mp');renderMP();if(MP.room)return;
@@ -1088,20 +1090,20 @@ function mpOpen(){MP.err='';show('mp');renderMP();if(MP.room)return;
  MP.why='p2p';if(typeof WebSocket==='undefined'){MP.ok=false;renderMP();return}MP.room=P2P;MP.ok=true;MP.net='p2p';renderMP()}
 async function mpJoin(code,host){if(MP.wait)return;MP.wait=1;MP.err='연결하는 중… 잠깐 기다려요';renderMP();try{MP.host=host;MP.code=code;MP.nick=S.nm||(MP.rnick&&MP.rnick.endsWith(KINDS[S.ch].n)?MP.rnick:(MP.rnick=ADJ[Math.floor(Math.random()*ADJ.length)]+' '+KINDS[S.ch].n));
  const nr=await MP.room.join('sulle-'+code);MP.nr=nr;nr.onPeers(()=>{if(!$('mp').classList.contains('hide'))renderMP()});
- await nr.presence({host:host?1:0,ph:'lobby',nm:MP.nick,ch:S.ch,lv:cLv(),st:null,in:null,a:null});MP.retry=0;MP.wait=0;MP.err='';renderMP()}catch(e){MP.wait=0;MP.nr=null;const ty=e&&e.type;if(host&&ty==='unavailable-id'&&(MP.retry=(MP.retry||0)+1)<4)return mpJoin(String(1000+Math.floor(Math.random()*9000)),true);MP.err=ty==='net'?'연결 서버에 닿지 않아요. 인터넷(와이파이/데이터)을 확인해요.':ty==='peer-unavailable'?'그 코드의 방이 없어요. 코드를 확인해요.':'방에 들어갈 수 없어요. 잠시 뒤에 다시 해봐요.';renderMP()}}
+ await nr.presence({host:host?1:0,ph:'lobby',nm:MP.nick,ch:S.ch,lv:cLv(),st:null,in:null,a:null});MP.retry=0;MP.wait=0;MP.err='';renderMP()}catch(e){MP.wait=0;MP.nr=null;const ty=e&&e.type;if(host&&ty==='unavailable-id'&&(MP.retry=(MP.retry||0)+1)<4)return mpJoin(String(1000+Math.floor(Math.random()*9000)),true);MP.err=ty==='full'?'방이 꽉 찼어요. 같이 하기는 2명까지예요.':ty==='net'?'연결 서버에 닿지 않아요. 인터넷(와이파이/데이터)을 확인해요.':ty==='peer-unavailable'?'그 코드의 방이 없어요. 코드를 확인해요.':'방에 들어갈 수 없어요. 잠시 뒤에 다시 해봐요.';renderMP()}}
 function mpLeave(){const nr=MP.nr;MP.nr=null;MPC=false;MPH=false;MP.host=false;if(nr)nr.leave().catch(()=>{});goLobby()}
 function mpToRoom(){MPC=false;if(MPH){MPH=false;if(MP.nr)MP.nr.presence({host:1,ph:'lobby',st:null,nm:MP.nick,ch:S.ch,lv:cLv()}).catch(()=>{})}
  state='lobby';player=null;['slots','skills','spslot','ultslot','pauseBtn'].forEach(id=>$(id).classList.add('hide'));if(MP.nr&&!MP.host)MP.nr.presence({nm:MP.nick,ch:S.ch,lv:cLv(),in:null,a:null}).catch(()=>{});show('mp');renderMP()}
-function mpStart(){if(!MP.nr||!MP.host)return;const _used={[MP.nick]:1},_un=n=>{let m=n,k=2;while(_used[m])m=n+k++;_used[m]=1;return m};const rem=MP.nr.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.nm).slice(0,5).map(p=>({peer:p.peer,nm:_un(String(p.presence.nm).slice(0,10)),ch:KINDS[p.presence.ch]&&CHARS.some(c=>c[0]===p.presence.ch)?p.presence.ch:'blob',lv:clamp(+p.presence.lv||1,1,100)}));
+function mpStart(){if(!MP.nr||!MP.host)return;const _used={[MP.nick]:1},_un=n=>{let m=n,k=2;while(_used[m])m=n+k++;_used[m]=1;return m};const rem=MP.nr.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.nm).slice(0,1).map(p=>({peer:p.peer,nm:_un(String(p.presence.nm).slice(0,10)),ch:KINDS[p.presence.ch]&&CHARS.some(c=>c[0]===p.presence.ch)?p.presence.ch:'blob',lv:clamp(+p.presence.lv||1,1,100)}));
  startGame({remotes:rem});MPH=true}
 function renderMP(){const b=$('mpBody');const H=(s)=>{b.innerHTML=s};
  if(MP.ok===false){H(MP.why==='p2p'?'<p class="help" style="max-width:520px">친구 폰과 연결할 서버에 닿지 않아요.<br>와이파이나 데이터가 켜져 있는지 확인하고, 이 파일을 <b>크롬</b>으로 열어 주세요.<br>Claude 앱의 파일 보기 화면에서는 같이 하기가 안 돼요.</p>':'<p class="help" style="max-width:520px">이 화면에서는 같이 하기를 쓸 수 없어요.<br>Claude 안에서는 <b>로그인하고 초대받은 사람</b>끼리만 연결돼요.<br>로그인 없이 같이 하려면 게임 파일을 내려받아 <b>크롬</b>으로 열거나, 올린 주소로 열어 주세요.</p>');return}
  if(!MP.room){H('<p class="help">연결하는 중…'+(MP.why==='p2p'?'<br>(인터넷으로 친구 폰과 연결할 준비를 해요)':'')+'</p>');return}
  if(!MP.nr){H('<div class="col"><button class="big" id="mpMake">🏠 방 만들기</button><p class="help" style="max-width:260px">방을 만들면 4자리 방 코드가 나와요. 친구도 같은 게임을 열고 코드를 누르면 돼요.</p></div><div class="col"><div class="code">'+(MP.inCode.padEnd(4,'·'))+'</div><div class="kp">'+[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>'<button data-k="'+k+'">'+k+'</button>').join('')+'</div><div class="mperr">'+MP.err+'</div></div>');return}
  const peers=MP.nr.peers().slice().sort((a,b)=>(b.presence.host|0)-(a.presence.host|0));const host=findHost();
- const _u={};const list=peers.filter(p=>p.presence&&p.presence.nm).map(p=>{const pr=p.presence,k=KINDS[pr.ch]?pr.ch:'blob',nm=document.createElement('span');let t=String(pr.nm).slice(0,10),t0=t,c=2;while(_u[t])t=t0+c++;_u[t]=1;nm.textContent=t;return '<div>'+(pr.host?'👑 ':'🙂 ')+nm.innerHTML+' · '+KINDS[k].n+' Lv'+clamp(+pr.lv||1,1,100)+(p.sameTab?' <b>(나)</b>':'')+'</div>'}).join('');
- const n=peers.filter(p=>p.presence&&p.presence.nm).length;
- H('<div class="col"><div class="code">'+MP.code+'</div><small style="font-size:14px">방 코드</small><div class="plist">'+(list||'사람을 기다리는 중…')+'</div></div><div class="col">'+(MP.host?'<button class="big" id="mpGo">▶ 게임 시작 ('+n+'명)</button><p class="help" style="max-width:260px">빈자리는 AI 친구가 채워요 (최대 6명). 펫과 스페셜은 같이 할 때는 안 써요.</p>':(host?'<p class="help">방장이 시작하기를 기다리는 중…</p>':'<p class="help">방장을 찾는 중… 코드가 맞는지 확인해요.</p>'))+'<button class="mid" id="mpOut">방 나가기</button></div>')}
+ const _u={};const list=peers.filter(p=>p.presence&&p.presence.nm).slice(0,2).map(p=>{const pr=p.presence,k=KINDS[pr.ch]?pr.ch:'blob',nm=document.createElement('span');let t=String(pr.nm).slice(0,10),t0=t,c=2;while(_u[t])t=t0+c++;_u[t]=1;nm.textContent=t;return '<div>'+(pr.host?'👑 ':'🙂 ')+nm.innerHTML+' · '+KINDS[k].n+' Lv'+clamp(+pr.lv||1,1,100)+(p.sameTab?' <b>(나)</b>':'')+'</div>'}).join('');
+ const n=Math.min(2,peers.filter(p=>p.presence&&p.presence.nm).length);
+ H('<div class="col"><div class="code">'+MP.code+'</div><small style="font-size:14px">방 코드</small><div class="plist">'+(list||'사람을 기다리는 중…')+'</div></div><div class="col">'+(MP.host?'<button class="big" id="mpGo">▶ 게임 시작 ('+n+'명)</button><p class="help" style="max-width:260px">사람은 2명까지! 나머지 4자리는 AI 친구가 채워요. 펫과 스페셜은 같이 할 때는 안 써요.</p>':(host?'<p class="help">방장이 시작하기를 기다리는 중…</p>':'<p class="help">방장을 찾는 중… 코드가 맞는지 확인해요.</p>'))+'<button class="mid" id="mpOut">방 나가기</button></div>')}
 $('mpBody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='mpMake'){if(!MP.room)return;mpJoin(String(1000+Math.floor(Math.random()*9000)),true)}
  else if(t.id==='mpGo')mpStart();
