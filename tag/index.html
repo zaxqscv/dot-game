@@ -27,6 +27,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .col{display:flex;flex-direction:column;align-items:center;gap:10px}
 h1{font-size:46px;line-height:1.05;color:#fff;font-weight:400;-webkit-text-stroke:2px var(--ink);text-shadow:0 5px 0 var(--pink)}
 h2{font-size:32px;line-height:1.1;font-weight:400;color:#fff;-webkit-text-stroke:1.5px var(--ink);text-shadow:0 4px 0 var(--pink)}
+.nmrow{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:3px 6px 3px 14px;font-size:15px;font-weight:800;box-shadow:0 4px 0 #0002;margin-top:6px}.nmrow input{width:118px;border:2px solid #cfe3f5;border-radius:999px;padding:4px 10px;font:inherit;font-size:16px;outline:none;background:#f6fbff}.nmrow input:focus{border-color:#7cc0ff}
 .coins{background:#fff;border-radius:999px;padding:5px 16px;font-size:19px;box-shadow:0 4px 0 #0002}
 .big{font-size:22px;padding:12px 28px;border-radius:999px;background:var(--yel);box-shadow:0 6px 0 #d9a91c;min-width:210px;min-height:52px}
 .big:active,.mid:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
@@ -109,6 +110,7 @@ h2{font-size:32px;line-height:1.1;font-weight:400;color:#fff;-webkit-text-stroke
   <div class="col">
     <h1>술래잡기<br>대작전</h1>
     <div class="coins">🪙 <b id="lcoin">0</b> · Lv <b id="llv">1</b></div>
+    <label class="nmrow">✏️ 내 이름 <input id="nmIn" maxlength="8" placeholder="이름 쓰기" autocomplete="off" enterkeyhint="done"></label>
     <canvas id="prev" width="440" height="340"></canvas>
     <div class="lsk" id="lskill"></div>
   </div>
@@ -377,7 +379,7 @@ function burst(x,y,col,n){for(let i=0;i<(n||14);i++){const a=rnd(0,TAU),s=rnd(60
 
 function startGame(mp){
  mp=mp&&mp.remotes?mp:null;if(!mp)MPH=false;MP.seed=Math.floor(Math.random()*1e9);genWorld(MP.seed);evQ=[];evN=0;MP.res={};ents=[];picks=[];traps=[];parts=[];toasts=[];
- player=mkEnt(S.ch,mp?MP.nick:'나',true);ents.push(player);
+ player=mkEnt(S.ch,mp?MP.nick:(S.nm||'나'),true);ents.push(player);
  const rem=mp?mp.remotes:[];for(const r of rem){const e=mkEnt(r.ch,r.nm,false);e.remote=true;e.peer=r.peer;e.lv=r.lv;ents.push(e)}
  const pool=CHARS.map(c=>c[0]).filter(k=>k!==S.ch).sort(()=>Math.random()-.5);
  NAMES.slice().sort(()=>Math.random()-.5).slice(0,5-rem.length).forEach((n,i)=>{let e;let tries=0;do{e=mkEnt(pool[i%pool.length],n,false);tries++}while(dist(e,player)<300&&tries<30);ents.push(e)});
@@ -898,7 +900,9 @@ function drawPrev(id,t){const c=$(id).getContext('2d');c.setTransform(1,0,0,1,0,
  const b=Math.abs(Math.sin(t/300))*14;drawAnimal(c,190,215-b,72,S.ch,Math.sin(t/900)*.6,t/160);
  S.pets.forEach((k,i)=>{const px=340+(i%2)*62,py=230+Math.floor(i/2)*80;c.fillStyle='#0002';c.beginPath();c.ellipse(px,py+35,26,8,0,0,TAU);c.fill();const pb=Math.abs(Math.sin(t/240+i))*8;drawAnimal(c,px,py-pb,S.pets.length>1?24:34,k,-.4)})}
 function show(id){for(const o of['lobby','panel','pause','result','guide','mp'])$(o).classList.toggle('hide',o!==id)}
-function goLobby(){state='lobby';player=null;$('slots').classList.add('hide');$('pauseBtn').classList.add('hide');$('lcoin').textContent=S.coins;$('skills').classList.add('hide');$('spslot').classList.add('hide');$('ultslot').classList.add('hide');$('llv').textContent=cLv();
+function nmSet(v){v=String(v||'').replace(/[<>\n\r\t]/g,'').trim().slice(0,8);S.nm=v;save();if(!MP.nr)MP.nick=v||MP.nick;else if(v){MP.nick=v;if(state==='lobby'||!MPC&&!MPH)MP.nr.presence({nm:v}).catch(()=>{})}}
+{const ni=$('nmIn');['keydown','keyup'].forEach(t=>ni.addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.key==='Enter')ni.blur()}));ni.addEventListener('change',()=>nmSet(ni.value));ni.addEventListener('blur',()=>nmSet(ni.value));ni.addEventListener('pointerdown',e=>e.stopPropagation())}
+function goLobby(){state='lobby';$('nmIn').value=S.nm||'';player=null;$('slots').classList.add('hide');$('pauseBtn').classList.add('hide');$('lcoin').textContent=S.coins;$('skills').classList.add('hide');$('spslot').classList.add('hide');$('ultslot').classList.add('hide');$('llv').textContent=cLv();
  $('lskill').textContent='스킬: '+SK[S.ch].e+' '+SK[S.ch].n+S.pets.filter(k=>PSK[k]).map(k=>' · '+PSK[k].e+' '+PSK[k].n).join('');
  $('bLv').textContent=cLv()>=100?KINDS[S.ch].n+' 최고 레벨!':'⬆ '+KINDS[S.ch].n+' 레벨업 🪙1000';
  if(S.specSel&&!(S.spec[S.specSel]>0))S.specSel=null;$('bSpec').textContent=S.specSel?'✨ '+SPEC[S.specSel].e+' '+SPEC[S.specSel].n+' x'+S.spec[S.specSel]:'✨ 스페셜 없음';
@@ -1082,7 +1086,7 @@ function mpOpen(){MP.err='';show('mp');renderMP();if(MP.room)return;
  const c=window.claude;
  if(c&&c.use){if(MP.ok===false)return;c.use('room').then(r=>{MP.room=r;MP.ok=!!r;MP.net='room';renderMP()}).catch(()=>{MP.ok=false;renderMP()});return}
  MP.why='p2p';if(typeof WebSocket==='undefined'){MP.ok=false;renderMP();return}MP.room=P2P;MP.ok=true;MP.net='p2p';renderMP()}
-async function mpJoin(code,host){if(MP.wait)return;MP.wait=1;MP.err='연결하는 중… 잠깐 기다려요';renderMP();try{MP.host=host;MP.code=code;if(!MP.nick)MP.nick=ADJ[Math.floor(Math.random()*ADJ.length)]+' '+KINDS[S.ch].n;
+async function mpJoin(code,host){if(MP.wait)return;MP.wait=1;MP.err='연결하는 중… 잠깐 기다려요';renderMP();try{MP.host=host;MP.code=code;MP.nick=S.nm||(MP.rnick&&MP.rnick.endsWith(KINDS[S.ch].n)?MP.rnick:(MP.rnick=ADJ[Math.floor(Math.random()*ADJ.length)]+' '+KINDS[S.ch].n));
  const nr=await MP.room.join('sulle-'+code);MP.nr=nr;nr.onPeers(()=>{if(!$('mp').classList.contains('hide'))renderMP()});
  await nr.presence({host:host?1:0,ph:'lobby',nm:MP.nick,ch:S.ch,lv:cLv(),st:null,in:null,a:null});MP.retry=0;MP.wait=0;MP.err='';renderMP()}catch(e){MP.wait=0;MP.nr=null;const ty=e&&e.type;if(host&&ty==='unavailable-id'&&(MP.retry=(MP.retry||0)+1)<4)return mpJoin(String(1000+Math.floor(Math.random()*9000)),true);MP.err=ty==='net'?'연결 서버에 닿지 않아요. 인터넷(와이파이/데이터)을 확인해요.':ty==='peer-unavailable'?'그 코드의 방이 없어요. 코드를 확인해요.':'방에 들어갈 수 없어요. 잠시 뒤에 다시 해봐요.';renderMP()}}
 function mpLeave(){const nr=MP.nr;MP.nr=null;MPC=false;MPH=false;MP.host=false;if(nr)nr.leave().catch(()=>{});goLobby()}
