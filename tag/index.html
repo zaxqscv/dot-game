@@ -406,8 +406,8 @@ function startGame(mp){keepAwake(true);
 }
 
 const SPD=[1,1.5,1.85,2.15];
-function speedOf(e){let add=.5*((e.lv||1)-1)/99;if(e.isP&&hasPet('chick'))add+=.1;if(e.fx.speed>0)add+=SPD[e.spd||1]-1;if(e.dash>0)add+=.4;if(e.tdash>0)add+=.8;if(e.rocket>0)add+=1;if(e.small>0)add+=e.smallBoost?1.5:.25;if(e.stealth>0)add+=.15;
- let s=BASE*Math.min(3,1+add);if(!e.isP&&!e.remote)s*=DM[S.d]*(e.tagger?1:.93);let sl=0;if(inWater(e)&&e.kind!=='frog'&&e.kind!=='hippo'&&!e.air&&!(e.roof>0))sl+=.3;if(e.tagger&&inFlood(e))sl+=.5;if(e.sneak>0)sl+=.15;if(e.slowT>0)sl+=.5;if(inHoney(e))sl+=.45;return s*Math.max(.5,1-sl)*(MPH?.8:1)}
+function speedOf(e){const lvA=.5*((e.lv||1)-1)/99;let add=lvA;if(e.isP&&hasPet('chick'))add+=.1;if(e.fx.speed>0)add+=SPD[e.spd||1]-1;if(e.dash>0)add+=.4;if(e.tdash>0)add+=.8;if(e.rocket>0)add+=1;if(e.small>0)add+=e.smallBoost?1.5:.25;if(e.stealth>0)add+=.15;
+ let s=MPH?BASE*Math.min(2,1+lvA+(add-lvA)*.5):BASE*Math.min(3,1+add);if(!e.isP&&!e.remote)s*=DM[S.d]*(e.tagger?1:.93);let sl=0;if(inWater(e)&&e.kind!=='frog'&&e.kind!=='hippo'&&!e.air&&!(e.roof>0))sl+=.3;if(e.tagger&&inFlood(e))sl+=.5;if(e.sneak>0)sl+=.15;if(e.slowT>0)sl+=.5;if(inHoney(e))sl+=.45;return s*Math.max(.5,1-sl)*(MPH?.8:1)}
 const inWater=e=>waters.some(w=>Math.hypot(w.x-e.x,w.y-e.y)<w.r)||floods.some(w=>Math.hypot(w.x-e.x,w.y-e.y)<w.r);
 const inFlood=e=>floods.some(w=>Math.hypot(w.x-e.x,w.y-e.y)<w.r);
 const inHoney=e=>honeys.some(h=>h.team!==e.tagger&&Math.hypot(h.x-e.x,h.y-e.y)<h.r);
@@ -1154,7 +1154,7 @@ function renderMP(){const b=$('mpBody');const H=(s)=>{b.innerHTML=s};
  const peers=MP.nr.peers().slice().sort((a,b)=>(b.presence.host|0)-(a.presence.host|0));const host=findHost();
  const _u={};const list=peers.filter(p=>p.presence&&p.presence.nm).slice(0,2).map(p=>{const pr=p.presence,k=KINDS[pr.ch]?pr.ch:'blob',nm=document.createElement('span');let t=String(pr.nm).slice(0,10),t0=t,c=2;while(_u[t])t=t0+c++;_u[t]=1;nm.textContent=t;return '<div>'+(pr.host?'👑 ':'🙂 ')+nm.innerHTML+' · '+KINDS[k].n+' Lv'+clamp(+pr.lv||1,1,100)+(p.sameTab?' <b>(나)</b>':'')+'</div>'}).join('');
  const n=Math.min(2,peers.filter(p=>p.presence&&p.presence.nm).length);
- H('<div class="col"><div class="code">'+MP.code+'</div><small style="font-size:14px">방 코드</small><div class="plist">'+(list||'사람을 기다리는 중…')+'</div></div><div class="col">'+(MP.host?'<button class="big" id="mpGo">▶ 게임 시작 ('+n+'명)</button><p class="help" style="max-width:260px">사람은 2명까지! 나머지 4자리는 AI 친구가 채워요. 같이 할 때는 끊김을 줄이려고 모두 20% 느리게 움직여요. 펫과 스페셜은 같이 할 때는 안 써요.</p>':(host?'<p class="help">방장이 시작하기를 기다리는 중…</p>':'<p class="help">방장을 찾는 중… 코드가 맞는지 확인해요.</p>'))+'<button class="mid" id="mpOut">방 나가기</button></div>')}
+ H('<div class="col"><div class="code">'+MP.code+'</div><small style="font-size:14px">방 코드</small><div class="plist">'+(list||'사람을 기다리는 중…')+'</div></div><div class="col">'+(MP.host?'<button class="big" id="mpGo">▶ 게임 시작 ('+n+'명)</button><p class="help" style="max-width:260px">사람은 2명까지! 나머지 4자리는 AI 친구가 채워요. 같이 할 때는 끊김을 줄이려고 모두 20% 느리게 움직이고, 신발·빨라지는 스킬 효과도 절반(최대 2배)이에요. 펫과 스페셜은 같이 할 때는 안 써요.</p>':(host?'<p class="help">방장이 시작하기를 기다리는 중…</p>':'<p class="help">방장을 찾는 중… 코드가 맞는지 확인해요.</p>'))+'<button class="mid" id="mpOut">방 나가기</button></div>')}
 $('mpBody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='mpMake'){if(!MP.room)return;mpJoin(String(1000+Math.floor(Math.random()*9000)),true)}
  else if(t.id==='mpGo')mpStart();
