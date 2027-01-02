@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><!--dotgame:11--><meta charset="utf-8">
+<html lang="ko"><head><!--dotgame:12--><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>도트 포격전</title>
 <meta name="claude:search" content="1990년대 PC 도트 그래픽 느낌의 턴제 탱크 포격 게임. 각도와 힘을 맞춰 번갈아 포탄을 쏘고 땅을 파괴하며 상대 탱크를 터뜨리거나 바다에 빠뜨리면 이긴다. 1단계부터 10단계까지 고르는 컴퓨터와 1대1, 한 기기로 둘부터 넷까지, 또는 친구와 각자 폰으로 접속해 온라인으로 대결한다. 탱크는 5종. Turn-based pixel artillery tank game with destructible terrain.">
@@ -89,6 +89,7 @@ canvas{image-rendering:pixelated;display:block}
 .win .pick{display:grid;place-items:center;align-content:center;gap:3px;font-size:13px;line-height:1.2;padding:4px 0;min-height:64px}
 .pick canvas{width:48px;height:32px}
 #how summary{font-size:14px;cursor:pointer;padding:6px 0;text-decoration:underline}#how p{margin-bottom:6px}
+.maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.maps button{min-height:0;padding:3px;font-size:13px;line-height:1.2;display:grid;gap:3px;justify-items:center}.maps canvas{width:100%;height:auto;aspect-ratio:66/30}
 #start{position:sticky;bottom:0}
 .nm{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center}
 .nm canvas{width:48px;height:32px}
@@ -123,9 +124,9 @@ canvas{image-rendering:pixelated;display:block}
 <div class="three3"><button id="m1" class="on">컴퓨터</button><button id="m2">둘이서</button><button id="m3">셋이서</button><button id="m5">넷이서</button><button id="m4">각자 폰으로</button></div>
 <div id="set"><div><div class="lab" id="l1">내 탱크</div><div class="ks" id="k1"></div></div>
 <div id="r2" hidden><div class="lab" id="l2"></div><div class="ks" id="k2"></div></div><div id="r4" hidden><div class="lab" id="l3"></div><div class="ks" id="k3"></div></div><div id="r5" hidden><div class="lab" id="l4"></div><div class="ks" id="k4"></div></div>
-<div id="r3"><div class="lab" id="ll"></div><div id="lv"></div></div></div>
+<div id="rm"><div class="lab" id="lm"></div><div class="maps" id="maps"></div></div><div id="r3"><div class="lab" id="ll"></div><div id="lv"></div></div></div>
 <p>각도를 맞추고 <b>발사를 누르고 있으면</b> 힘이 차고, 손을 떼면 쏩니다. 상대를 터뜨리거나 바다에 빠뜨리면 승리!</p>
-<details id="how"><summary>더 자세한 방법</summary><p>컴퓨터와 할 때는 <b>힘 막대의 빨간 표시</b>에서 손을 떼면 맞습니다.</p><p><b>25·50·75·100 깃발:</b> 지금 각도에서 그만큼 힘을 주면 떨어지는 곳입니다. 작은 지도에도 같은 색 점으로 보여요.</p><p><b>땅파기탄:</b> 세 번 이어서 터지며 깊이 팝니다.</p><p><b>보급 상자:</b> 두 턴에 한 번 헬리콥터가 떨어뜨립니다. 탱크로 닿거나 포탄으로 맞히면 얻습니다. 피해 2배, 두 번 공격, 탄 +2가 있어요.</p><p><b>모으기:</b> 산탄과 삼발탄은 한 번 더 누르면 쏘지 않고 모읍니다. <b>X2</b>는 차례를 넘기고 다음 탄 피해를 2배로 만듭니다.</p><p>안 움직이고 쏘면 다음에 <b>대폭탄 +1</b>.</p></details>
+<details id="how"><summary>더 자세한 방법</summary><p>컴퓨터와 할 때는 <b>힘 막대의 빨간 표시</b>에서 손을 떼면 맞습니다.</p><p><b>25·50·75·100 깃발:</b> 지금 각도에서 그만큼 힘을 주면 떨어지는 곳입니다. 작은 지도에도 같은 색 점으로 보여요.</p><p><b>땅파기탄:</b> 세 번 이어서 터지며 깊이 팝니다.</p><p><b>보급 상자:</b> 두 턴에 한 번 헬리콥터가 떨어뜨립니다. 탱크로 닿거나 포탄으로 맞히면 얻습니다. 회복이 가장 자주 나오고(노랑 100%, 초록 50%), 피해 2배, 두 번 공격, 탄 +2도 있어요.</p><p><b>모으기:</b> 산탄과 삼발탄은 한 번 더 누르면 쏘지 않고 모읍니다. <b>X2</b>는 차례를 넘기고 다음 탄 피해를 2배로 만듭니다.</p><p>안 움직이고 쏘면 다음에 <b>대폭탄 +1</b>.</p></details>
 <button class="big" id="start">시작</button></div></div></div>
 <div id="ask" hidden><div class="win" style="width:min(380px,100%)"><h2>이름을 정할까요?</h2><div class="in" id="q1"><div id="qteam" hidden><div class="two"><button id="qt0">개인전</button><button id="qt1">팀전 (2대 2)</button></div><p id="qtt" style="margin-top:6px"></p></div><p>정하지 않으면 재미있는 이름을 랜덤으로 붙여 드려요.</p><button class="big" id="qset">이름 정하기</button><button id="qrnd">랜덤으로 하기</button><button id="qback">뒤로</button></div>
 <div class="in" id="q2" hidden><label class="nm"><span id="n1c"></span><input id="n1" maxlength="6" aria-label="파랑 이름" autocomplete="off"></label><label class="nm"><span id="n2c"></span><input id="n2" maxlength="6" aria-label="빨강 이름" autocomplete="off"></label><label class="nm"><span id="n3c"></span><input id="n3" maxlength="6" aria-label="셋째 이름" autocomplete="off"></label><label class="nm" id="n4r"><span id="n4c"></span><input id="n4" maxlength="6" aria-label="넷째 이름" autocomplete="off"></label><p>6글자까지. 비워 두면 랜덤으로 정해집니다.</p><button class="big" id="qgo">시작</button></div></div></div>
@@ -133,9 +134,9 @@ canvas{image-rendering:pixelated;display:block}
 <div class="in"><p id="netmsg" role="status"></p>
 <div class="in" id="w1" style="padding:0"><div><div class="lab">내 이름</div><div class="nm" style="grid-template-columns:minmax(0,1fr)"><input id="nn" maxlength="6" placeholder="비우면 랜덤" aria-label="내 이름" autocomplete="off"></div></div>
 <button class="big" id="mkroom">방 만들기</button><div id="roomlist"><div class="lab">열려 있는 방</div><div id="rooms"></div></div><div id="codebox" hidden><div class="lab">친구가 만든 방 번호</div><div class="two"><input id="code" inputmode="numeric" maxlength="4" placeholder="숫자 4자리" aria-label="방 번호" autocomplete="off"><button id="codego">들어가기</button></div></div></div>
-<div class="in" id="w2" style="padding:0" hidden><div id="roomno" hidden></div><div id="who"></div><div id="botbox" hidden><button id="bots" style="width:100%"></button><div id="botlv" hidden><button id="bl0" aria-label="컴퓨터 실력 내리기">−</button><span id="blv"></span><button id="bl1" aria-label="컴퓨터 실력 올리기">+</button></div></div><div id="tmbox" hidden><div class="two"><button id="tm0">개인전</button><button id="tm1">팀전 (2대 2)</button></div><div class="two" id="tkind" style="margin-top:6px"><button id="tv">사람 대 컴퓨터</button><button id="tx">사람+컴퓨터 한 팀</button></div><button id="tmix" style="width:100%;margin-top:6px">팀 섞기</button></div><p id="tmsay" hidden></p><button class="big" id="netgo">시작</button></div>
+<div class="in" id="w2" style="padding:0" hidden><div id="roomno" hidden></div><div id="who"></div><div id="mapbox"><div class="lab" id="lm2"></div><div class="maps" id="maps2"></div></div><div id="botbox" hidden><button id="bots" style="width:100%"></button><div id="botlv" hidden><button id="bl0" aria-label="컴퓨터 실력 내리기">−</button><span id="blv"></span><button id="bl1" aria-label="컴퓨터 실력 올리기">+</button></div></div><div id="tmbox" hidden><div class="two"><button id="tm0">개인전</button><button id="tm1">팀전 (2대 2)</button></div><div class="two" id="tkind" style="margin-top:6px"><button id="tv">사람 대 컴퓨터</button><button id="tx">사람+컴퓨터 한 팀</button></div><button id="tmix" style="width:100%;margin-top:6px">팀 섞기</button></div><p id="tmsay" hidden></p><button class="big" id="netgo">시작</button></div>
 <div id="lamps" hidden></div><button id="netback">뒤로</button></div></div></div>
-<div id="end" hidden><div class="win" style="width:min(340px,100%)"><h2 id="et"></h2><div class="in"><p id="es"></p><button class="big" id="again">한 판 더</button><button id="home">처음 화면</button></div></div></div>
+<div id="end" hidden><div class="win" style="width:min(340px,100%)"><h2 id="et"></h2><div class="in"><p id="es"></p><button class="big" id="again">한 판 더</button><button id="toroom" hidden>맵이나 팀 바꾸기</button><button id="home">처음 화면</button></div></div></div>
 <script>
 /* ---------- 파일 버전 전용: 계정 없이 방 번호로 잇기 ----------
    무료 공개 중계 서버(MQTT) 네 곳에 동시에 붙어 같은 방 번호끼리 상태를 주고받는다. 한 곳만 통해도 이어진다.
@@ -177,13 +178,28 @@ snap=[mk(id,mine,true)];window.claude={use:async n=>n=='room'?room:null}})();
 </script>
 <script>
 // 게임을 고칠 때: 맨 위 dotgame 숫자와 BUILD를 함께 올린다. NET은 온라인 규칙이 달라져 옛 버전과 못 붙게 될 때만 올린다.
-const BUILD=11,NET=6;window.APP=location.hostname=='appassets.androidplatform.net';
+const BUILD=12,NET=7;window.APP=location.hostname=='appassets.androidplatform.net';
 const $=i=>document.getElementById(i),R=Math.random,W=800,H=360,SEA=346,G=150,VM=350,WK=4,DT=1/120;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
 const hex=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));
 
+/* ---------- 맵 ----------
+ seg(x,s): 그 자리 땅 조각 [위,아래]들. deep: 땅이 끝나는 높이, kill: 여기까지 떨어지면 탈락, thin: 탱크가 맞으면 발밑이 뚫림, wall: 하늘까지 막힌 산의 반쪽 너비 */
+const wave=(x,s,a,b)=>a*Math.sin(x*.0125+s)+b*Math.sin(x*.029+s*2),shore=x=>{const e=Math.min(x-18,W-18-x);return e<46?Math.pow((46-e)/10,2)*3.4:0};
+const MAPS=[
+ {n:'언덕',d:'기본 맵',seg:(x,s)=>{let y=246+26*Math.sin(x*.0125+s)+15*Math.sin(x*.029+s*2)+5*Math.sin(x*.09+s*3)+shore(x);const m=Math.abs(x-W/2);if(m<90)y-=34*(1+Math.cos(m/90*Math.PI))/2;return[[Math.max(170,y)|0,H]]},
+  c:['#a3d94a','#6fae3a','#3f7a2c','#b87b42','#94592e','#6e3f24','#4d2b1e','#37202a']},
+ {n:'2층 성벽',d:'1층으로 떨어지면 탈락',deep:268,kill:308,spike:true,seg:(x,s)=>(x<16||x>W-16?[]:[[204+wave(x,s,7,4)|0,268]]).concat([[324,H]]),
+  c:['#e6dfcd','#bdb49d','#8f8773','#969bab','#747a8d','#565c70','#3f4456','#2d313f']},
+ {n:'두꺼운 사막',d:'땅이 아주 두꺼움',seg:(x,s)=>[[162+wave(x,s,15,8)+shore(x)|0,H]],
+  c:['#ffe9a8','#f0c868','#d2a044','#d99a52','#b9783a','#925a2b','#6c401f','#4c2c18']},
+ {n:'얼음 다리',d:'한 방 맞으면 바다로',thin:true,seg:(x,s)=>{if(x<18||x>W-18)return[];const y=232+wave(x,s,9,4)|0;return[[y,y+12]]},
+  c:['#ffffff','#d6f3ff','#a3dcf2','#7cc0e0','#5a9fc8','#417fae','#2f618f','#234a72']},
+ {n:'가로막은 산',d:'산을 뚫어야 공격 가능',wall:35,seg:(x,s)=>{const m=Math.abs(x-W/2);return[[m<=35?0:Math.min(248+wave(x,s,10,6)+shore(x),m<60?150+(m-35)*4:999)|0,H]]},
+  c:['#ffffff','#e3edf5','#b4c6d6','#8b8f98','#6d707c','#555763','#40424e','#2f313b']}];
+let mapSel=0,mapNo=0,M=MAPS[0],fresh=false;const killY=()=>M.kill||SEA+6,keepY=()=>M.thin?H:(M.deep||SEA)-12;
 /* ---------- 규칙 데이터: 여기 숫자만 바꾸면 균형이 바뀝니다 ---------- */
 const SHELLS=[
  {n:'기본탄',dmg:30,r:18,delay:100,ammo:99,c:'#ff8a2a'},
@@ -196,7 +212,7 @@ const SHELLS=[
  // 산탄: 한 번에 split발이 넓게 퍼짐. stack: 쏘지 않고 모을 수 있는 횟수(한 번 모을 때마다 +1배)
  {n:'산탄',dmg:5,r:6,delay:110,ammo:3,c:'#ffc04a',split:10,stack:4,wide:1}];
 // 헬리콥터 보급 상자. 두 턴에 하나, 땅 위에는 최대 BOXMAX개(넘으면 오래된 것부터 사라짐)
-const BOXES=[{n:'피해 2배',c:'#d8392b',l:'#ff9a7a'},{n:'두 번 공격',c:'#2f6fd0',l:'#9fd0ff'},{n:'탄 +2',c:'#3f8f3a',l:'#a3d94a'}],BOXMAX=4;
+const BOXES=[{n:'피해 2배',c:'#d8392b',l:'#ff9a7a'},{n:'두 번 공격',c:'#2f6fd0',l:'#9fd0ff'},{n:'탄 +2',c:'#7a48b8',l:'#cfa8ff'},{n:'100% 회복',c:'#e0a81c',l:'#ffe98f',heal:1},{n:'50% 회복',c:'#3f8f3a',l:'#a3d94a',heal:.5}],HEAL=.4,BOXMAX=4;
 const common=i=>i<4||i==6;
 const TANKS=[ // sp: 전용 특수탄 번호, bl: 포신 길이, bw: 포신 굵기
  {n:'중간형',hp:100,fuel:90,bl:16,bw:2,d:'체력도 이동도 보통'},
@@ -300,14 +316,16 @@ const clouds=Array.from({length:7},(_,i)=>({x:i*140+R()*60,y:-30+R()*110,s:.3+R(
 let solid=new Uint8Array(W*H),land=mk(W,H),lg=land.getContext('2d'),mini=mk(100,45),LD=lg.createImageData(W,H),base={};
 const on=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&solid[(y|0)*W+(x|0)];
 const topAt=(x,y=0)=>{x|=0;for(y|=0;y<H;y++)if(on(x,y))return y;return H+40};
-function makeLand(s=R()*99){hist=[];if(base.s===s){LD.data.set(base.D);solid.set(base.S);lg.putImageData(LD,0,0);miniMap();return}const D=LD.data,hs=[];D.fill(0);solid.fill(0);
- for(let x=0;x<W;x++){let y=246+26*Math.sin(x*.0125+s)+15*Math.sin(x*.029+s*2)+5*Math.sin(x*.09+s*3);const e=Math.min(x-18,W-18-x);if(e<46)y+=Math.pow((46-e)/10,2)*3.4;const m=Math.abs(x-W/2);if(m<90)y-=34*(1+Math.cos(m/90*Math.PI))/2;hs[x]=Math.max(170,y)|0}
- const C=['#a3d94a','#6fae3a','#3f7a2c','#b87b42','#94592e','#6e3f24','#4d2b1e','#37202a'].map(hex);
- for(let x=0;x<W;x++)for(let y=hs[x];y<H;y++){const d=y-hs[x],b=BAY[(y&3)*4+(x&3)],n=(Math.sin(x*12.9+y*78.2)*43758.5)%1;let c;
-  if(d<2)c=0;else if(d<5+((x*7)%5))c=1;else if(d<8+((x*7)%5))c=2;else{const t=Math.min(3.99,(d-6)/30+.25*Math.sin(x*.05+y*.11));c=3+Math.max(0,t|0)+((t%1)>b?1:0);if(n>.965)c=Math.max(3,c-1);if(c>7)c=7}
-  const p=(y*W+x)*4;solid[y*W+x]=1;D[p]=C[c][0];D[p+1]=C[c][1];D[p+2]=C[c][2];D[p+3]=255}
- base={s,D:D.slice(),S:solid.slice()};lg.putImageData(LD,0,0);miniMap()}
-function carve(cx,cy,r,floor=0){cx|=0;cy|=0;hist.push([cx,cy,r,floor]);const q=r+3,x0=Math.max(0,cx-q),y0=Math.max(0,cy-q),x1=Math.min(W,cx+q+1),y1=Math.min(floor?SEA-floor:H,cy+q+1);if(x1<=x0||y1<=y0)return;
+function makeLand(s=R()*99,no=mapNo){mapNo=MAPS[no]?no:0;M=MAPS[mapNo];hist=[];const key=mapNo+':'+s;if(base.s===key){LD.data.set(base.D);solid.set(base.S);lg.putImageData(LD,0,0);miniMap();return}const D=LD.data;D.fill(0);solid.fill(0);
+ const C=M.c.map(hex);
+ for(let x=0;x<W;x++)M.seg(x,s).forEach(([top,bot],k)=>{for(let y=Math.max(0,top);y<Math.min(H,bot);y++){let d=y-top;const b=BAY[(y&3)*4+(x&3)],n=(Math.sin(x*12.9+y*78.2)*43758.5)%1;let c;if(M.wall&&Math.abs(x-W/2)<=M.wall)d=Math.min(d+8,8+(M.wall-Math.abs(x-W/2))*2.6);
+  if(d<2)c=0;else if(d<5+((x*7)%5))c=1;else if(d<8+((x*7)%5))c=2;else{const t=Math.max(0,Math.min(3.99,(d-6)/30+.25*Math.sin(x*.05+y*.11)));c=3+(t|0)+((t%1)>b?1:0);if(n>.965)c=Math.max(3,c-1);if(c>7)c=7}
+  if(k&&d<8)c=6;const p=(y*W+x)*4;solid[y*W+x]=1;D[p]=C[c][0];D[p+1]=C[c][1];D[p+2]=C[c][2];D[p+3]=255}
+  if(k&&M.spike){const q=x%12,h=q<6?q*3:(11-q)*3;for(let y=top-h;y<top;y++){const p=(y*W+x)*4,v=q<5?[255,120,90]:[150,30,24];D[p]=v[0];D[p+1]=v[1];D[p+2]=v[2];D[p+3]=255}}});
+ base={s:key,D:D.slice(),S:solid.slice()};lg.putImageData(LD,0,0);miniMap()}
+// '가로막은 산'이 화면 위로 계속 이어지는 그림
+const peak=(()=>{const c=mk(71,470),g=c.getContext('2d'),C=MAPS[4].c;for(let x=0;x<71;x++)for(let y=0;y<470;y++){const d=(35-Math.abs(x-35))*2.6+2,t=Math.max(0,Math.min(3.99,d/30+.25*Math.sin((x+365)*.05+(y-470)*.11)));px(g,x,y,1,1,C[3+(t|0)+((t%1)>BAY[((y-470)&3)*4+((x+365)&3)]?1:0)]||C[7])}return c})();
+function carve(cx,cy,r,floor=0){cx=Math.max(0,cx|0);cy=Math.max(0,cy|0);hist.push([cx,cy,r,floor]);const q=r+3,x0=Math.max(0,cx-q),y0=Math.max(0,cy-q),x1=Math.min(W,cx+q+1),y1=Math.min(floor?keepY():H,cy+q+1);if(x1<=x0||y1<=y0)return;
  const D=LD.data,rr=r*r,qq=q*q,ee=(r+1.5)*(r+1.5);
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const d=(x-cx)*(x-cx)+(y-cy)*(y-cy),p=(y*W+x)*4;if(d<=rr){solid[y*W+x]=0;D[p+3]=0}else if(d<=qq&&D[p+3]&&(d<ee||(x+y)&1)){D[p]*=.45;D[p+1]*=.4;D[p+2]*=.42}}
  lg.putImageData(LD,0,0,x0,y0,x1-x0,y1-y0);miniMap(x0>>3,(x1>>3)+1)}
@@ -331,13 +349,14 @@ const net={bots:[],lv:1,hostId:'',room:null,tried:false,rm:null,seat:-1,gid:'',s
 const act=()=>S.phase=='aim'&&human();
 let wantTeam=false;
 // 시작 자리. 팀전이면 같은 팀끼리 한쪽에 모인다
-function seats(n,tm){const a=(n==4?[60,250,490,690]:[90,370,650]).map(x=>x+R()*50|0);if(!tm)return a.sort(()=>R()-.5);const L=a.slice(0,2).sort(()=>R()-.5),Q=a.slice(2).sort(()=>R()-.5),f=R()<.5;const A=f?L:Q,B=f?Q:L;return[A[0],B[0],A[1],B[1]]}
-function reset(gm){makeLand(gm?gm.seed:undefined);teams=gm?!!gm.tm:mode==5&&wantTeam;const xs=gm?gm.xs:mode==3||mode==5?seats(mode==5?4:3,teams):null;T=(xs?xs.map((_,i)=>i):[0,1]).map(i=>{const k=TANKS[kinds[i]],x=xs?xs[i]:i?W-100-R()*90|0:100+R()*90|0;return{i,p:hue(i),team:teams?i&1:i,k:kinds[i],x,y:topAt(x),hp:k.hp,max:k.hp,fuel:k.fuel,dir:mode>2?(x>W/2?-1:1):i?-1:1,ang:45,sh:0,ammo:SHELLS.map((s,j)=>common(j)||k.sp==j?s.ammo:0),delay:0,last:null,n:0,hit:0,vy:0,fall:0,dead:false,used:0,dealt:0,x2:0,dbl:0,sup:0,free:false,fired:false,stk:SHELLS.map(()=>0)}});shots=[];parts=[];booms=[];texts=[];boxes=[];digs=[];land4=null;heli=null;turnNo=0;seed=gm?Math.round(gm.seed*100):R()*1e9|0}
+const pickMap=v=>v==5?R()*MAPS.length|0:MAPS[v]?v:0;
+function seats(n,tm,no=mapNo){const a=(n==4?[60,250,490,690]:MAPS[no].wall?[60,230,640]:[90,370,650]).map(x=>x+R()*50|0);if(!tm)return a.sort(()=>R()-.5);const L=a.slice(0,2).sort(()=>R()-.5),Q=a.slice(2).sort(()=>R()-.5),f=R()<.5;const A=f?L:Q,B=f?Q:L;return[A[0],B[0],A[1],B[1]]}
+function reset(gm){makeLand(gm?gm.seed:undefined,gm?gm.map|0:pickMap(mapSel));fresh=true;teams=gm?!!gm.tm:mode==5&&wantTeam;const xs=gm?gm.xs:mode==3||mode==5?seats(mode==5?4:3,teams):null;T=(xs?xs.map((_,i)=>i):[0,1]).map(i=>{const k=TANKS[kinds[i]],x=xs?xs[i]:i?W-100-R()*90|0:100+R()*90|0;return{i,p:hue(i),team:teams?i&1:i,k:kinds[i],x,y:topAt(x),hp:k.hp,max:k.hp,fuel:k.fuel,dir:mode>2?(x>W/2?-1:1):i?-1:1,ang:45,sh:0,ammo:SHELLS.map((s,j)=>common(j)||k.sp==j?s.ammo:0),delay:0,last:null,n:0,hit:0,vy:0,fall:0,dead:false,used:0,dealt:0,x2:0,dbl:0,sup:0,free:false,fired:false,stk:SHELLS.map(()=>0)}});shots=[];parts=[];booms=[];texts=[];boxes=[];digs=[];land4=null;heli=null;turnNo=0;seed=gm?Math.round(gm.seed*100):R()*1e9|0}
 function say(t){const e=$('say');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function begin(i,extra,bonus){cur=i;const t=me(),plus=!bonus&&t.still&&t.ammo[3]<BIGMAX;if(plus)t.ammo[3]++;if(!bonus){t.still=false;t.fuel=TANKS[t.k].fuel}t.free=!!bonus;t.fired=false;{const d=mode==4?dice(seed*13+turnNo*6007+net.N):R;wind=isBot(i)?(d()<.5?-1:1)*(2+(d()*9|0)):0}S={phase:'aim',time:TURN,pow:0};net.idle=0;pan=0;ai=null;key={};
  if(!t.ammo[t.sh])t.sh=0;if(isBot(i)&&(mode==1||mine()))ai={t:0,step:'think'};
  const box=bonus?null:supply();if(box)S.intro=1.9;
- say((bonus?'두 번째 공격! ':extra?'한 번 더! ':'')+(mode==1?(i?name(1)+' 차례':'내 차례'):mode==4&&human()?'내 차례':name(i)+' 차례')+(plus?'\n대폭탄 +1!':'')+(box?'\n보급: '+BOXES[box.k].n:''));if(plus)setTimeout(()=>snd('square',660,1320,.25,.07),150);snd('square',i?330:440,i?440:660,.12,.06);ui()}
+ const first=fresh?'맵: '+M.n+'\n':'';fresh=false;say(first+(bonus?'두 번째 공격! ':extra?'한 번 더! ':'')+(mode==1?(i?name(1)+' 차례':'내 차례'):mode==4&&human()?'내 차례':name(i)+' 차례')+(plus?'\n대폭탄 +1!':'')+(box?'\n보급: '+BOXES[box.k].n:''));if(plus)setTimeout(()=>snd('square',660,1320,.25,.07),150);snd('square',i?330:440,i?440:660,.12,.06);ui()}
 function start(){wake();$('menu').hidden=$('ask').hidden=$('net').hidden=$('end').hidden=true;reset();$('panel').hidden=false;fit();begin(mode==1?0:R()*T.length|0)}
 function toMenu(){S={phase:'menu'};$('sup').hidden=true;$('end').hidden=true;$('menu').hidden=false;$('panel').hidden=true;$('hud').style.visibility='hidden';kinds=[...kinds];reset();fit()}
 
@@ -346,7 +365,7 @@ const muzzle=(t,a)=>{const l=TANKS[t.k].bl;return[t.x+Math.cos(a)*t.dir*l,t.y-13
 function launch(t,deg,pow,off=0){const a=deg*Math.PI/180,[x,y]=muzzle(t,a),b=a+off,v=pow/100*VM;return{x,y,vx:Math.cos(b)*t.dir*v,vy:-Math.sin(b)*v,age:0,o:t}}
 // 한 걸음 날리기: 0 비행, 1 충돌, 2 사라짐
 function fly(p,w,tanks=T){p.vx+=w*WK*DT;p.vy+=G*DT;p.x+=p.vx*DT;p.y+=p.vy*DT;p.age++;
- if(on(p.x,p.y))return 1;for(const t of tanks)if(!t.dead&&(t!=p.o||p.age>40)&&Math.abs(p.x-t.x)<11&&p.y>t.y-17&&p.y<t.y+1){p.on=t;return 1}
+ if(on(p.x,p.y)||M.wall&&p.y<0&&Math.abs(p.x-W/2)<=M.wall)return 1;for(const t of tanks)if(!t.dead&&(t!=p.o||p.age>40)&&Math.abs(p.x-t.x)<11&&p.y>t.y-17&&p.y<t.y+1){p.on=t;return 1}
  return p.y>SEA+3||p.x<-250||p.x>W+250?2:0}
 function fire(){const t=me(),s=SHELLS[t.sh],p=Math.max(4,S.pow);if(mode==4&&mine())sendShot(p);if(t.ammo[t.sh]<90)t.ammo[t.sh]--;t.last=p;t.n++;t.used++;t.still=t.fuel==TANKS[t.k].fuel;if(!t.free)t.delay+=s.delay;t.fired=true;pan=0;
  const cnt=(s.split||1)*(1+t.stk[t.sh]),dm=t.x2?2:1,fr=v=>v-Math.floor(v);t.stk[t.sh]=0;t.x2=Math.max(0,t.x2-1);
@@ -360,8 +379,8 @@ function skip(kind){const t=me(),s=SHELLS[t.sh];if(kind=='x2'){if(t.x2)return;t.
  for(let i=0;i<24;i++){const a=i/24*6.28;parts.push({x:t.x+Math.cos(a)*24,y:t.y-8+Math.sin(a)*24,vx:-Math.cos(a)*50,vy:-Math.sin(a)*50,l:.45,c:i%2?'#ffd34d':'#fff',g:0,z:2})}ui()}
 function boom(p){let s=p.s;if(s.dig){const k=s.dig,i=p.st||0,y0=p.y0==null?p.y:p.y0;
   // 두꺼운 땅은 한 발에 바다까지 뚫리지 않고 얇은 바닥이 남는다. 이미 얇아진 곳은 뚫린다
-  s={...s,r:Math.round(s.r*k[i]),dmg:s.dmg*k[i],floor:y0<SEA-40?12:0};if(i+1<k.length&&!(p.y>SEA-2&&!on(p.x,p.y)))digs.push({x:p.x,y:(p.y|0)+s.r,y0,s:p.s,dm:p.dm,st:i+1,t:.3})}if(p.y>SEA-2&&!on(p.x,p.y)){splash(p.x);return}
- carve(p.x,p.y,s.r,s.floor);booms.push({x:p.x,y:p.y,r:s.r,t:0});if(!calm)shake=Math.max(shake,s.r/4);
+  s={...s,r:Math.round(s.r*k[i]),dmg:s.dmg*k[i],floor:y0<(M.deep||SEA)-40?12:0};if(i+1<k.length&&!(p.y>SEA-2&&!on(p.x,p.y)))digs.push({x:p.x,y:(p.y|0)+s.r,y0,s:p.s,dm:p.dm,st:i+1,t:.3})}if(p.y>SEA-2&&!on(p.x,p.y)){splash(p.x);return}
+ carve(p.x,p.y,s.r,s.floor);if(M.thin&&p.on&&!p.on.dead)carve(p.on.x,p.on.y+3,15);booms.push({x:p.x,y:p.y,r:s.r,t:0});if(!calm)shake=Math.max(shake,s.r/4);
  const dc=['#b87b42','#94592e','#6e3f24','#6fae3a','#ffb03a','#ff6a2a'];for(let i=0;i<s.r*2.2;i++){const a=R()*6.3,v=30+R()*130;parts.push({x:p.x+Math.cos(a)*s.r*.5,y:p.y+Math.sin(a)*s.r*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:.6+R()*.9,c:dc[R()*6|0],g:1,z:R()<.3?2:1})}
  if(s.r>7||tick-(S.pop||0)>3){S.pop=tick;snd('noise',s.r>25?22:12,0,s.r>25?.8:s.r>7?.45:.2,s.r>7?.28:.16);if(s.r>7)snd('triangle',120,30,.4,.25)}
  for(const b of boxes.slice())if(b.w<=0&&Math.hypot(b.x-p.x,b.y-7-p.y)<s.r+9)take(me(),b);
@@ -375,32 +394,32 @@ function next(){if(mode==4&&!net.boss){if(!mine()){S={phase:'wait'};return}}
  // 돌아가면서 쏘되, 너무 늦어진 탱크는 건너뜀
  const n=T.length,low=Math.min(...a.map(t=>t.delay));for(let k=1;k<=n;k++){const i=(cur+k)%n;if(!T[i].dead&&T[i].delay-low<EXTRA){const again=i==cur;if(mode==4)sendState(i);return begin(i,again)}}}
 function over(){const w=T.find(t=>!t.dead),e=w?(mode==1?(w.i?'졌어요':'이겼어요!'):(teams?TEAM[w.team]:name(w.i))+' 승리!'):'무승부';$('et').textContent=e;
- $('es').textContent=T.map((t,i)=>`${teams?TEAM[t.team]+' ':''}${name(i)}: ${t.used}발, 준 피해 ${t.dealt}`).join('\n');$('end').hidden=false;$('again').hidden=mode==4&&!net.host;if(mode==4&&!net.host)$('es').textContent+='\n\n방장이 한 판 더를 누르면 다시 시작돼요.';
+ $('es').textContent=T.map((t,i)=>`${teams?TEAM[t.team]+' ':''}${name(i)}: ${t.used}발, 준 피해 ${t.dealt}`).join('\n');$('end').hidden=false;$('again').hidden=mode==4&&!net.host;$('toroom').hidden=mode!=4||!net.host;if(mode==4&&!net.host)$('es').textContent+='\n\n방장이 한 판 더를 누르면 다시 시작돼요.';
  (w&&(mode==4?w.team==T[net.seat].team:mode!=1||!w.i)?[523,659,784,1047]:[392,330,262,196]).forEach((f,i)=>setTimeout(()=>snd('square',f,f,.18,.09),i*140))}
 
 /* ---------- 헬리콥터 보급 ---------- */
 // 온라인에서도 두 폰이 같은 상자를 만들도록, 경기 번호와 차례 번호로만 정한다
 function dice(a){let h=Math.imul(a|0,0x6D2B79F5)+0x9E3779B9|0;return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function supply(){const n=turnNo++,pair=dice(seed*17+(n>>1)*104729);if((pair()<.5?0:1)!=(n&1))return null;const d=dice(seed*31+n*7919),k=d()*3|0;let x=0,ok=false;for(let i=0;i<40&&!ok;i++){x=40+d()*(W-80)|0;ok=topAt(x)<SEA-12&&!T.some(t=>!t.dead&&Math.abs(t.x-x)<40)&&!boxes.some(b=>Math.abs(b.x-x)<30)}
+function supply(){const n=turnNo++,pair=dice(seed*17+(n>>1)*104729);if((pair()<.5?0:1)!=(n&1))return null;const d=dice(seed*31+n*7919),z=d(),k=z<HEAL/2?3:z<HEAL?4:Math.min(2,(z-HEAL)/(1-HEAL)*3|0);let x=0,ok=false;for(let i=0;i<40&&!ok;i++){x=40+d()*(W-80)|0;ok=topAt(x)<killY()-18&&topAt(x)>90&&!T.some(t=>!t.dead&&Math.abs(t.x-x)<40)&&!boxes.some(b=>Math.abs(b.x-x)<30)}
  if(!ok)return null;const b={x,y:64,k,w:.6,chute:true};boxes.push(b);if(boxes.length>BOXMAX){const o=boxes.shift();puff(o.x,o.y-6,'#dcdccd')}heli={x,d:d()<.5?-1:1,t:0};return b}
 const puff=(x,y,c)=>{for(let i=0;i<14;i++)parts.push({x,y,vx:(R()-.5)*80,vy:(R()-.5)*80,l:.4,c,g:0,z:2})};
-function take(t,b){const i=boxes.indexOf(b);if(i<0||t.dead)return;boxes.splice(i,1);puff(b.x,b.y-7,BOXES[b.k].l);if(b.k==0)t.x2++;else if(b.k==1)t.dbl++;else if(isBot(t.i)){const u=used(t);refill(t,u[R()*u.length|0])}else t.sup++;
- texts.push({x:b.x,y:b.y-22,s:BOXES[b.k].n+'!',t:-.5});snd('square',523,784,.12,.08);setTimeout(()=>snd('square',784,1047,.16,.08),90);ui()}
+function take(t,b){const i=boxes.indexOf(b);if(i<0||t.dead)return;boxes.splice(i,1);puff(b.x,b.y-7,BOXES[b.k].l);const K=BOXES[b.k],was=t.hp;if(K.heal)t.hp=Math.min(t.max,t.hp+Math.ceil(t.max*K.heal));else if(b.k==0)t.x2++;else if(b.k==1)t.dbl++;else if(isBot(t.i)){const u=used(t);refill(t,u[R()*u.length|0])}else t.sup++;
+ texts.push({x:b.x,y:b.y-22,s:K.heal?'체력 +'+(t.hp-was):K.n+'!',t:-.5});snd('square',523,784,.12,.08);setTimeout(()=>snd('square',784,1047,.16,.08),90);ui()}
 // 탄 +2: 쓴 적 있는 탄 가운데 고르기. 아직 아무것도 안 썼으면 아무 탄이나
 const limited=t=>SHELLS.map((_,i)=>i).filter(i=>SHELLS[i].ammo<90&&(common(i)||TANKS[t.k].sp==i)),used=t=>{const a=limited(t),u=a.filter(i=>t.ammo[i]<SHELLS[i].ammo);return u.length?u:a};
 function refill(t,i){t.ammo[i]+=2;texts.push({x:t.x,y:t.y-34,s:SHELLS[i].n+' +2',t:-.3})}
 function boxTick(dt){if(heli&&(heli.t+=dt)>4.5)heli=null;if(heli&&heli.t<3&&tick%7==0)snd('noise',30,0,.05,.035);
- for(const b of boxes.slice()){if(b.w>0){b.w-=dt;continue}if(!on(b.x,b.y+1)&&!on(b.x-4,b.y+1)&&!on(b.x+4,b.y+1)){b.y+=(b.chute?85:150)*dt;if(b.y>SEA){splash(b.x);boxes.splice(boxes.indexOf(b),1);continue}}else b.chute=false;
+ for(const b of boxes.slice()){if(b.w>0){b.w-=dt;continue}if(!on(b.x,b.y+1)&&!on(b.x-4,b.y+1)&&!on(b.x+4,b.y+1)){b.y+=(b.chute?85:150)*dt;if(b.y>killY()-6){if(M.kill)puff(b.x,b.y-6,'#dcdccd');else splash(b.x);boxes.splice(boxes.indexOf(b),1);continue}}else b.chute=false;
   if(S.phase=='aim'||S.phase=='charge'){const t=me();if(!t.dead&&Math.abs(t.x-b.x)<17&&Math.abs(t.y-b.y)<22)take(t,b)}}}
 
 /* ---------- 움직임 ---------- */
 const ground=t=>{for(let i=-5;i<=5;i++)if(on(t.x+i,t.y))return true;return false};
 function move(t,d){if(t.dir!=d&&!t.turned){t.dir=d;t.turned=8;return true}if(t.turned)return true;if(t.fuel<=0)return false;const nx=t.x+d*.5;if(nx<14||nx>W-14)return false;
- let y=t.y;if(on(nx,y-1)){let k=0;while(on(nx,y-1)&&k<4){y--;k++}if(k>=4)return false}else if(topAt(nx,y)>SEA-6)return false;
+ let y=t.y;if(on(nx,y-1)){let k=0;while(on(nx,y-1)&&k<4){y--;k++}if(k>=4)return false}else if(topAt(nx,y)>killY()-12)return false;
  for(const o of T)if(o!=t&&!o.dead&&Math.abs(nx-o.x)<22&&Math.abs(nx-o.x)<Math.abs(t.x-o.x)&&Math.abs(t.y-o.y)<20)return false;
  t.x=nx;t.y=y;t.fuel-=.5;if(tick%9==0)snd('square',70,60,.05,.04);return true}
 function physics(t,dt){if(t.dead)return true;if(t.turned)t.turned--;t.hit=Math.max(0,t.hit-dt);
- if(!ground(t)){t.vy+=300*dt;let n=t.vy*dt;t.fall+=n;while(n>0&&!ground(t)){t.y+=Math.min(1,n);n--}if(t.y>SEA+6){splash(t.x);texts.push({x:t.x,y:SEA-20,s:'풍덩!',t:0});t.dead=true;t.hp=0;ui()}return t.dead}
+ if(!ground(t)){t.vy+=300*dt;let n=t.vy*dt;t.fall+=n;while(n>0&&!ground(t)){t.y+=Math.min(1,n);n--}if(t.y>killY()){if(M.kill){kill(t);texts.push({x:t.x,y:t.y-30,s:'1층 추락!',t:-.4})}else{splash(t.x);texts.push({x:t.x,y:SEA-20,s:'풍덩!',t:0})}t.dead=true;t.hp=0;ui()}return t.dead}
  t.y|=0;let g=0;while(on(t.x,t.y-1)&&g++<3)t.y--;
  if(t.fall>34)hurt(t,Math.round((t.fall-30)*.25));t.fall=0;t.vy=0;return true}
 
@@ -431,12 +450,12 @@ function drawHelp(ox,oy){if(!aid)return;const o=T[1-cur],t=me(),c='#ff1f1f';
 function*plan(t){const L=botLv(),foes=T.filter(e=>!e.dead&&e.team!=t.team),o=foes.sort((a,b)=>R()<.5?a.hp-b.hp:Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0]||T[0];t.dir=o.x>t.x?1:-1;let best={e:1e9};const tr=(a,p)=>{const q=launch(t,a,p);let r=0,n=0;while(!(r=fly(q,wind*L.wind))&&n++<1500);const e=Math.hypot(q.x-o.x,q.y-(o.y-8))+(Math.hypot(q.x-t.x,q.y-t.y)<45?400:0)+(r==2?60:0);if(e<best.e)best={a,p,e}};
  for(let a=30;a<=80;a+=5)for(let p=20;p<=100;p+=4){tr(a,p);yield}const b=best;for(let a=b.a-3;a<=b.a+3;a++)for(let p=b.p-3;p<=b.p+3;p++){tr(a,Math.min(100,p));yield}
  const miss=Math.max(L.min,L.miss-t.n*L.learn),j=()=>(R()+R()-1);let sh=0;
- if(best.e>40)sh=t.ammo[2]?2:0;else if(t.n>1&&t.ammo[3]&&R()<.6*L.special)sh=3;else if(t.ammo[1]&&R()<.15+.35*L.special)sh=1;else if(t.ammo[2]&&R()<.15)sh=2;
+ if(best.e>40)sh=M.wall?(t.ammo[4]?4:t.ammo[3]?3:0):t.ammo[2]?2:0;else if(t.n>1&&t.ammo[3]&&R()<.6*L.special)sh=3;else if(t.ammo[1]&&R()<.15+.35*L.special)sh=1;else if(t.ammo[2]&&R()<.15)sh=2;
  const sp=TANKS[t.k].sp;if(sp&&t.ammo[sp]&&best.e<=40&&R()<.15+.5*L.special)sh=sp;
  if(t.ammo[6]&&best.e<=40&&(t.stk[6]||R()<.1+.15*L.special))sh=6;
  return{a:Math.max(5,Math.min(90,Math.round(best.a+j()*miss*.6))),p:Math.max(10,Math.min(100,best.p+j()*miss)),sh,e:best.e}}
 function think(dt){const t=me();ai.t+=dt;
- if(ai.step=='think'&&ai.t>1.1){ai.go=R()<.55?(R()<.5?-1:1):0;ai.n=20+R()*70;const b=boxes.filter(b=>Math.abs(b.x-t.x)<t.fuel*.95).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];if(b&&R()<.35+.6*botLv().special){ai.go=b.x>t.x?1:-1;ai.n=Math.abs(b.x-t.x)*2+10}ai.step='move'}
+ if(ai.step=='think'&&ai.t>1.1){ai.go=R()<.55?(R()<.5?-1:1):0;ai.n=20+R()*70;const b=boxes.filter(b=>Math.abs(b.x-t.x)<t.fuel*.95).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];if(b&&(R()<.35+.6*botLv().special||BOXES[b.k].heal&&t.hp<t.max*.6)){ai.go=b.x>t.x?1:-1;ai.n=Math.abs(b.x-t.x)*2+10}ai.step='move'}
  else if(ai.step=='move'){if(!ai.go||ai.n--<0||!move(t,ai.go)){const k=botLv().special;if(t.hp>t.max*.35&&!t.x2&&R()<.16*k)return skip('x2');if(t.hp>t.max*.5&&t.ammo[6]&&t.stk[6]<2&&R()<.12*k){t.sh=6;return skip('st')}ai.step='calc';ai.job=plan(t)}}
  else if(ai.step=='calc'){for(let i=0;i<14;i++){const q=ai.job.next();if(q.done){ai.pl=q.value;ai.step='aim';ai.t=0;t.sh=ai.pl.sh;ui();break}}}
  else if(ai.step=='aim'&&ai.t>.4){if(tick%3==0&&t.ang!=ai.pl.a){t.ang+=Math.sign(ai.pl.a-t.ang);ui()}if(t.ang==ai.pl.a){ai.step='pow';ai.t=0}}
@@ -482,12 +501,12 @@ const FR=14,BM={};function blast(r,f){const key=r*100+f;if(BM[key])return BM[key
 // 처음 화면에 있는 동안 폭발 그림을 조금씩 미리 만든다
 {const todo=[];for(const r of new Set([...SHELLS.flatMap(s=>(s.dig||[1]).map(k=>Math.round(s.r*k))),26,14,16]))for(let f=0;f<FR;f++)todo.push([r,f]);(function go(){const t=performance.now();while(todo.length&&performance.now()-t<4)blast(...todo.pop());if(todo.length)setTimeout(go,30)})()}
 const SEAW=69,sea=(()=>{const c=mk(W+SEAW*2,60),g=c.getContext('2d');for(let x=0;x<c.width;x++){const y=2+Math.round(1.6*Math.sin(x/SEAW*Math.PI*2));px(g,x,y,1,1,'#d6fbff');px(g,x,y+1,1,2,'#5fc3dc');px(g,x,y+3,1,60,x%23<5?'#2f86b8':'#22679c')}return c})();
-const GL={X:'101101010101101','2':'111001111100111','+':'000010111010000'};
+const GL={X:'101101010101101','2':'111001111100111','+':'000010111010000','0':'111101101101111','1':'010110010010111','5':'111100111001111'};
 const glyph=(g,ch,x,y,c)=>[...GL[ch]].forEach((v,i)=>v=='1'&&px(g,x+i%3,y+(i/3|0),1,1,c));
 function drawBox(b,ox,oy){if(b.w>0)return;const x=Math.round(b.x-ox),y=Math.round(b.y-oy),K=BOXES[b.k];if(x<-30||x>vw+30)return;
  if(b.chute){for(let j=0;j<9;j++){const w=Math.sqrt(81-(8-j)*(8-j))*1.35|0;for(let i=-w;i<w;i++)px(ctx,x+i,y-31+j,1,1,((i+40)/5|0)%2?'#fff8dc':K.c)}ctx.fillStyle='#17181a';for(let j=0;j<9;j++){px(ctx,x-10+j*.6,y-22+j,1,1,'#17181a');px(ctx,x+9-j*.6,y-22+j,1,1,'#17181a')}}
  px(ctx,x-9,y-14,18,15,'#17181a');px(ctx,x-8,y-13,16,13,K.c);px(ctx,x-8,y-13,16,1,K.l);px(ctx,x-8,y-13,1,13,K.l);px(ctx,x-6,y-11,12,9,'#17181a');
- if(b.k==0){glyph(ctx,'X',x-4,y-9,'#ffd34d');glyph(ctx,'2',x+1,y-9,'#ffd34d')}else if(b.k==2){glyph(ctx,'+',x-4,y-9,'#a3d94a');glyph(ctx,'2',x+1,y-9,'#a3d94a')}else for(const d of[-3,3]){disc(ctx,x+d,y-7,2.5,'#9fd0ff');px(ctx,x+d-1,y-8,1,1,'#fff')}
+ if(b.k==0){glyph(ctx,'X',x-4,y-9,'#ffd34d');glyph(ctx,'2',x+1,y-9,'#ffd34d')}else if(b.k==2){glyph(ctx,'+',x-4,y-9,'#e3ccff');glyph(ctx,'2',x+1,y-9,'#e3ccff')}else if(b.k==3){glyph(ctx,'1',x-6,y-9,'#ffe98f');glyph(ctx,'0',x-2,y-9,'#ffe98f');glyph(ctx,'0',x+2,y-9,'#ffe98f')}else if(b.k==4){glyph(ctx,'5',x-4,y-9,'#a3ff8a');glyph(ctx,'0',x+1,y-9,'#a3ff8a')}else for(const d of[-3,3]){disc(ctx,x+d,y-7,2.5,'#9fd0ff');px(ctx,x+d-1,y-8,1,1,'#fff')}
  const ty=b.chute?y-36:y-19-((tick>>4)&1);label(K.n,x,ty,'#fff','#17181a')}
 function drawHeli(ox,oy){const d=heli.d,x=Math.round(heli.x+(heli.t-.6)*170*d-ox),y=Math.round(50+Math.sin(tick*.12)*1.5-oy),q=(a,b,w,h,c)=>px(ctx,d>0?x+a:x-a-w,y+b,w,h,c),O='#17181a';if(x<-60||x>vw+60)return;
  q(-31,-4,20,5,O);q(-30,-3,19,3,'#5d7a3a');q(-34,-9,5,10,O);q(-33,-8,3,8,'#7d9a4a');q(-36,-7+((tick>>1)&1)*3,2,5,'#dcdccd');
@@ -498,7 +517,7 @@ function draw(){const s=shake?Math.round((R()-.5)*shake):0,ox=Math.round(cam.x)+
  ctx.imageSmoothingEnabled=false;ctx.drawImage(sky,0,0);
  clouds.forEach(c=>ctx.drawImage(cloud,Math.round(c.x-ox*c.s),Math.round(c.y+20-oy*c.s)));
  ctx.drawImage(far,-Math.round(ox*.3*Math.min(1,(700-vw)/Math.max(1,(W-vw)*.3))),Math.round(H-190-20-oy*.5-(H-vh)*.5));
- ctx.drawImage(land,-ox,-oy);boxes.forEach(b=>drawBox(b,ox,oy));T.forEach(t=>tank(t,ox,oy));if(heli)drawHeli(ox,oy);
+ if(M.wall&&oy<0)ctx.drawImage(peak,W/2-35-ox,-470-oy);ctx.drawImage(land,-ox,-oy);boxes.forEach(b=>drawBox(b,ox,oy));T.forEach(t=>tank(t,ox,oy));if(heli)drawHeli(ox,oy);
  help();landing();drawLanding(ox,oy);drawHelp(ox,oy);
  for(const p of shots){const b=ball(p.s.big?4:p.s.wide?1:p.s.split||p.s.direct?2:3,p.s.c);ctx.drawImage(b,Math.round(p.x-ox)-b.n,Math.round(p.y-oy)-b.n);
   if(p.y-oy<0)[1,3,5].forEach((w,i)=>px(ctx,p.x-ox-w/2,58+i*2,w,2,'#ffd34d'))}
@@ -539,14 +558,14 @@ function lobby(){if($('net').hidden)return;const on=net.room&&net.room.connected
  $('w1').hidden=!!net.rm;$('w2').hidden=!net.rm;$('mkroom').disabled=!on;const coded=!!(net.room&&net.room.code);$('roomlist').hidden=coded;$('codebox').hidden=!coded;$('codego').disabled=!net.room;$('codego').textContent=net.find?'그만 찾기':'들어가기';$('mkroom').disabled=!on||net.find;lamps(coded);$('roomno').hidden=!coded||!net.host;$('roomno').textContent=net.code||'';if(net.find&&!net.rm)netMsg(!on?'서버에 연결하는 중…':Date.now()-net.since<12000?'방을 찾는 중…':'아직 방이 안 보여요. 번호가 맞는지, 친구가 방을 닫지 않았는지 확인해 주세요. 계속 찾고 있어요.');else if(net.lost&&!net.rm)netMsg(net.lost);
  if(!net.rm){const hs=peers().filter(p=>p.presence.rm==p.peer&&!p.sameTab);$('rooms').replaceChildren(...(hs.length?hs.map(h=>{const m=roomOf(h.peer),b=document.createElement('button'),a=document.createElement('b'),c=document.createElement('span'),busy=!!h.presence.gm;a.textContent=(clean(h.presence.nm)||'친구')+'의 방';c.textContent=busy?'경기 중':m.length+' / 4명';b.append(a,c);b.disabled=busy||m.length>3;b.onclick=()=>enter(h.peer);return b}):[Object.assign(document.createElement('p'),{textContent:on?'아직 열린 방이 없어요. 한 명이 방을 만들면 친구 화면의 여기에 나타나요.':'연결되면 방이 나타나요.'})]));return}
  const m=inRoom(),tm=teamRoom(m),nb=m.filter(p=>p.bot).length,full=on&&!m.some(p=>p.sameTab);$('who').replaceChildren(...m.map((p,i)=>{const d=document.createElement('div'),n=document.createElement('span'),k=document.createElement('small');n.textContent=(clean(p.presence.nm)||'친구')+(p.sameTab?' (나)':'');k.textContent=(tm?TEAM[i&1]+' · ':'')+(p.bot?'랜덤 탱크':TANKS[okK(p.presence.k)].n);d.append(small(okK(p.presence.k),hue(i,tm)),n,k);if(tm)d.style.boxShadow='inset 5px 0 '+(i&1?'#d8392b':'#2f6fd0');return d}));
- $('tmbox').hidden=!net.host||m.length<4;$('tm0').classList.toggle('on',!tm);$('tm1').classList.toggle('on',tm);$('tmix').hidden=!tm||nb==2;$('tkind').hidden=!tm||nb!=2;if(nb==2){const vs=!!m[0].bot==!!m[2].bot;$('tv').classList.toggle('on',vs);$('tx').classList.toggle('on',!vs)}
+ {const v=okMap(roomSet().m);mapMark('maps2','lm2',v);$('maps2').hidden=!net.host}$('tmbox').hidden=!net.host||m.length<4;$('tm0').classList.toggle('on',!tm);$('tm1').classList.toggle('on',tm);$('tmix').hidden=!tm||nb==2;$('tkind').hidden=!tm||nb!=2;if(nb==2){const vs=!!m[0].bot==!!m[2].bot;$('tv').classList.toggle('on',vs);$('tx').classList.toggle('on',!vs)}
  $('botbox').hidden=!net.host||m.length-nb<2||m.length-nb>3;$('bots').textContent=nb?'컴퓨터 빼기':`컴퓨터 ${4-m.length}명 넣기`;$('botlv').hidden=!nb;$('blv').textContent=`컴퓨터 실력 ${okLv(roomSet().v)}단계 ${HERO[okLv(roomSet().v)-1]}`;$('tmsay').hidden=m.length<4;$('tmsay').textContent=(nb&&!net.host?$('blv').textContent+'. ':'')+(tm?'팀전: 같은 편은 피해를 주지 않아요.':'개인전: 마지막까지 남은 한 명이 이겨요.');
  $('netgo').hidden=!net.host;$('netgo').disabled=m.length<2;$('netgo').textContent=m.length<2?'친구를 기다리는 중':(nb?`사람 ${m.length-nb}명 + 컴퓨터 ${nb}명 시작`:m.length+'명이서 시작');
  if(on)netMsg(full?'방이 가득 찼어요. 뒤로 가서 새 방을 만들어 주세요.':net.host?(m.length<2?(net.room.code?(on?'친구에게 이 방 번호를 알려 주세요. 카톡으로 보내고 돌아와도 방은 그대로 있어요.':''):'친구가 이 게임을 열고 내 방을 누르면 들어와요.'):'모두 모였으면 시작을 누르세요. 최대 4명!'):'방장이 시작하기를 기다리는 중…')}
 // 서버 불빛: 네 곳 중 하나만 초록이어도 접속된다
 function lamps(coded){$('lamps').hidden=$('ver').hidden=!coded;if(!coded)return;$('ver').textContent='버전 '+BUILD;const l=net.room.links(),n=l.filter(Boolean).length;if(n||!l.length)net.noline=0;else net.noline=net.noline||Date.now();
  $('lamps').hidden=!l.length;const t=document.createElement('span');t.textContent=n?`서버 ${n}/${l.length} 연결됨`:Date.now()-net.noline>9000?window.APP?'연결이 안 돼요. 와이파이와 데이터를 바꿔 보세요.':'연결이 안 돼요. 카톡이나 Claude 안에서 열었다면 크롬으로 다시 열어 주세요.':'서버 연결 중…';$('lamps').replaceChildren(...l.map(v=>Object.assign(document.createElement('i'),{className:v?'ok':''})),t)}
-function enter(rm){const id=myPeer();if(!id)return;if(net.room.code)net.room.playing=false;let n=clean($('nn').value);try{localStorage.setItem('tank-name',n)}catch(e){}if(!n)n=NAMES[R()*NAMES.length|0];net.rm=rm||id;net.host=!rm;net.miss=0;wake();put({rm:net.rm,nm:n,net:NET,k:kinds[0],t:Date.now(),gm:null,lb:null,lv:null,sh:null,st:null});lobby()}
+function enter(rm){const id=myPeer();if(!id)return;if(net.room.code)net.room.playing=false;let n=clean($('nn').value);try{localStorage.setItem('tank-name',n)}catch(e){}if(!n)n=NAMES[R()*NAMES.length|0];net.rm=rm||id;net.host=!rm;net.miss=0;wake();put({rm:net.rm,nm:n,net:NET,k:kinds[0],t:Date.now(),gm:null,lb:rm?null:{m:mapSel},lv:null,sh:null,st:null});lobby()}
 function makeRoom(){if(net.room&&net.room.code){net.lost='';net.code=String(1000+R()*9000|0);net.room.code(net.code)}enter()}
 function findRoom(){const stop=()=>{clearInterval(net.find);net.find=0};if(net.find){stop();net.room.leave();net.lost='';netMsg('');return lobby()}
  const c=$('code').value.replace(/\D/g,'');$('code').blur();if(c.length!=4){net.lost='방 번호는 숫자 4자리예요.';return lobby()}
@@ -555,12 +574,12 @@ function findRoom(){const stop=()=>{clearInterval(net.find);net.find=0};if(net.f
   if(h){stop();if((h.presence.net||1)!=NET){net.lost='친구와 게임 버전이 달라요. 둘 다 앱을 완전히 껐다가 다시 켜 주세요.';net.room.leave()}else if(h.presence.gm||roomOf(h.peer).length>3){net.lost='지금은 들어갈 수 없는 방이에요. 경기 중이거나 가득 찼어요.';net.room.leave()}else enter(h.peer)}lobby()},250);lobby()}
 function leaveRoom(){put({rm:null,gm:null,lb:null,lv:null,sh:null,st:null});if(net.room&&net.room.leave)net.room.leave();net.rm=null;net.host=false;net.gid='';net.seat=-1}
 function hostStart(){const m=inRoom();if(m.length<2){$('es').textContent='친구가 나갔어요. 처음 화면에서 방을 다시 만들어 주세요.';return}
- const tm=teamRoom(m),xs=m.length>2?seats(m.length,tm):(R()<.5?[100,615]:[615,100]).map(x=>x+R()*70|0);
- put({gm:{id:Math.random().toString(36).slice(2,9),seed:Math.round(R()*9900)/100,seats:m.map(p=>p.peer),lv:okLv(roomSet().v),ks:m.map(p=>p.bot?R()*TANKS.length|0:okK(p.presence.k)),nm:m.map(p=>clean(p.presence.nm)||'친구'),xs,tm,first:R()*m.length|0}});setTimeout(watchStart,60)}
+ const tm=teamRoom(m),map=pickMap(okMap(roomSet().m)),xs=m.length>2?seats(m.length,tm,map):(R()<.5?[100,615]:[615,100]).map(x=>x+R()*70|0);
+ put({gm:{id:Math.random().toString(36).slice(2,9),seed:Math.round(R()*9900)/100,seats:m.map(p=>p.peer),lv:okLv(roomSet().v),ks:m.map(p=>p.bot?R()*TANKS.length|0:okK(p.presence.k)),nm:m.map(p=>clean(p.presence.nm)||'친구'),xs,tm,map,first:R()*m.length|0}});setTimeout(watchStart,60)}
 function watchStart(){const h=net.rm&&peer(net.rm),g=h&&h.presence.gm,id=myPeer();if(!g||g.id==net.gid||!Array.isArray(g.seats)||!Array.isArray(g.xs)||!g.seats.includes(id))return;
  const n=g.seats.length;if(n<2||n>4||g.xs.length<n)return;
  Object.assign(net,{gid:g.id,seats:g.seats.slice(),seat:g.seats.indexOf(id),N:0,mine:-1,seed:+g.seed||1,gone:g.seats.map(()=>0),bots:g.seats.map(x=>/^bot\d$/.test(x)),lv:okLv(g.lv),hostId:net.rm,boss:false,warn:false});if(net.room.code)net.room.playing=true;names=g.nm.map(clean);kinds=[kinds[0],...kinds.slice(1)];const mine=kinds;kinds=g.ks.map(okK);
- for(const i of['menu','ask','net','end'])$(i).hidden=true;reset({seed:net.seed,tm:!!g.tm&&n==4,xs:g.xs.map(x=>Math.max(20,Math.min(W-20,+x||100)))});kinds=mine;put({lv:null,sh:null,st:null});$('panel').hidden=false;fit();begin((g.first|0)%n)}
+ for(const i of['menu','ask','net','end'])$(i).hidden=true;reset({seed:net.seed,map:MAPS[g.map]?g.map:0,tm:!!g.tm&&n==4,xs:g.xs.map(x=>Math.max(20,Math.min(W-20,+x||100)))});kinds=mine;put({lv:null,sh:null,st:null});$('panel').hidden=false;fit();begin((g.first|0)%n)}
 const pack=()=>T.map(t=>[Math.round(t.x*2)/2,Math.round(t.y),t.hp,+t.dead,t.delay,+!!t.still,t.used,t.dealt,t.dir,t.ang,t.x2,t.dbl,t.sup,...t.stk,...t.ammo]);
 // 파인 자리 기록을 5글자씩 줄여 적기 (산탄 때문에 수백 개가 될 수 있음)
 const b36=(v,n)=>Math.max(0,v).toString(36).padStart(n,'0').slice(-n),enc=h=>h.map(([x,y,r,f])=>b36(x,2)+b36(y,2)+(r<36?f?b36(r,1).toUpperCase():b36(r,1):'Z')).join(''),unR=c=>c=='Z'?SHELLS[4].r:parseInt(c,36);
@@ -582,7 +601,7 @@ function netTick(dt){if(!net.room||S.phase=='over')return;const on=net.room.conn
  if(mine()&&S.phase!='wait'){if((S.phase=='aim'||S.phase=='charge')&&(net.sent+=dt)>.11){net.sent=0;const l=[net.N,t.x,t.y,t.dir,t.ang,t.sh,Math.round(S.pow),t.fuel,0,net.gid],j=l.join();if(j!=net.last){net.last=j;put(net.mine==net.N?{lv:l}:{lv:l,st:null})}}return}
  // 차례인 사람이 나갔거나 너무 오래 멈춤: 남은 사람 중 첫 번째가 대신 넘김
  if(on&&(S.phase=='aim'||S.phase=='wait')){net.idle+=dt;const out=net.gone[cur]>40||t.dead,stuck=net.idle>45;if(out||stuck){const first=net.seats.findIndex((_,i)=>!net.bots[i]&&i!=cur&&net.gone[i]<40);if(first==net.seat||net.idle>60){net.boss=true;if(out&&!t.dead){kill(t);say(name(cur)+' 나감')}else t.delay+=60;next()}}}}
-$('mkroom').onclick=makeRoom;$('codego').onclick=findRoom;$('netgo').onclick=hostStart;$('tm0').onclick=()=>setRoom({t:false});$('tm1').onclick=()=>setRoom({t:true});$('tv').onclick=()=>setRoom({o:versus()});$('tx').onclick=()=>setRoom({o:mixed()});
+$('toroom').onclick=()=>{put({gm:null,lv:null,sh:null,st:null});if(net.room)net.room.playing=false;S={phase:'menu'};$('end').hidden=true;$('sup').hidden=true;$('panel').hidden=true;$('hud').style.visibility='hidden';$('net').hidden=false;fit();lobby()};$('mkroom').onclick=makeRoom;$('codego').onclick=findRoom;$('netgo').onclick=hostStart;$('tm0').onclick=()=>setRoom({t:false});$('tm1').onclick=()=>setRoom({t:true});$('tv').onclick=()=>setRoom({o:versus()});$('tx').onclick=()=>setRoom({o:mixed()});
 $('bots').onclick=()=>{if(roomSet().b)return setRoom({b:false,t:false,o:[]});setRoom({b:true,t:true,o:[],v:okLv(roomSet().v||level)});setTimeout(()=>{if(inRoom().filter(p=>p.bot).length==2)setRoom({o:versus()})},0)};
 $('bl0').onclick=()=>setRoom({v:okLv(okLv(roomSet().v)-1)});$('bl1').onclick=()=>setRoom({v:okLv(okLv(roomSet().v)+1)});$('tmix').onclick=()=>{const o=inRoom().map(p=>p.peer),k=[[0,1,3,2],[0,2,1,3],[1,0,2,3]][R()*3|0];setRoom({t:true,o:k.map(i=>o[i])})};
 $('netback').onclick=()=>{if(net.find){clearInterval(net.find);net.find=0;net.room.leave()}net.lost='';if(net.rm){leaveRoom();lobby()}else{$('net').hidden=true;$('menu').hidden=false}};
@@ -622,7 +641,17 @@ function cards(el,p){const k=TANKS[kinds[p]];$(el).innerHTML=TANKS.map(k=>`<butt
  [...$(el).children].forEach((b,i)=>{b.prepend(small(i,p));b.classList.toggle('on',kinds[p]==i);b.onclick=()=>{kinds[p]=i;if(T[p])T[p].k=i;cards(el,p)}});
  $('l'+(p+1)).textContent=((mode==1||mode==4)&&!p?'내 탱크':COL[p])+`: 체력 ${k.hp} · ${k.d}`}
 const allCards=()=>[0,1,2,3].forEach(p=>cards('k'+(p+1),p));
-function setMode(m){mode=m;[1,2,3,4,5].forEach(i=>$('m'+i).classList.toggle('on',m==i));$('r2').hidden=m==1||m==4;$('r4').hidden=m!=3&&m!=5;$('r5').hidden=m!=5;$('start').textContent=m==4?'친구 만나기':'시작';$('r3').hidden=m>1;$('set').classList.toggle('multi',m>1);allCards()}
+// 맵 작은 그림. 마지막 칸은 랜덤
+function mapPic(i){const c=mk(66,30),g=c.getContext('2d');for(let y=0;y<30;y++)px(g,0,y,66,1,['#28589a','#3f7fb5','#6cabc6','#a4cdbf','#ead9a2'][y/6|0]);if(i>4){for(let k=0;k<5;k++)px(g,k*13.2,0,14,30,MAPS[k].c[4]);['111111','110011','000011','001110','001100','000000','001100'].forEach((w,y)=>[...w].forEach((v,x)=>v=='1'&&(px(g,24+x*3,5+y*3,3,3,'#17181a'),px(g,23+x*3,4+y*3,3,3,'#ffd34d'))));return c}
+ const m=MAPS[i];for(let x=0;x<66;x++)for(const[a,b]of m.seg(x*12+4,2)){const t=Math.round(a/12),e=Math.min(28,Math.max(t+1,Math.round(b/12)));px(g,x,t,1,e-t,m.c[4]);px(g,x,t,1,1,m.c[1])}if(m.spike)for(let x=0;x<66;x+=3)px(g,x,26,1,1,'#ff785a');px(g,0,28,66,2,'#5fc3dc');return c}
+const mapName=v=>v==5?'랜덤 (시작할 때 정해짐)':MAPS[v].n+' · '+MAPS[v].d;
+function mapCards(el,lab,get,set){$(el).replaceChildren(...[0,1,2,3,4,5].map(i=>{const b=document.createElement('button');b.append(mapPic(i),i==5?'랜덤':MAPS[i].n);b.onclick=()=>set(i);return b}))}
+function mapMark(el,lab,v){$(lab).textContent='맵: '+mapName(v);[...$(el).children].forEach((b,i)=>b.classList.toggle('on',i==v))}
+const okMap=v=>v>=0&&v<=5?v|0:0;
+function setMap(v){mapSel=okMap(v);mapMark('maps','lm',mapSel);try{localStorage.setItem('tank-map',mapSel)}catch(e){}if(S.phase=='menu'){reset()}}
+mapCards('maps','lm',0,setMap);mapCards('maps2','lm2',0,i=>setRoom({m:i}));
+{let v=0;try{v=+localStorage.getItem('tank-map')||0}catch(e){}mapSel=okMap(v);mapMark('maps','lm',mapSel)}
+function setMode(m){$('rm').hidden=m==4;mode=m;[1,2,3,4,5].forEach(i=>$('m'+i).classList.toggle('on',m==i));$('r2').hidden=m==1||m==4;$('r4').hidden=m!=3&&m!=5;$('r5').hidden=m!=5;$('start').textContent=m==4?'친구 만나기':'시작';$('r3').hidden=m>1;$('set').classList.toggle('multi',m>1);allCards()}
 // 셋이서: 이름을 정할지 묻고, 빈칸은 랜덤
 function randomNames(v=['','','','']){const pool=NAMES.filter(n=>!v.includes(n)).sort(()=>R()-.5);names=v.map(n=>n||pool.pop())}
 function teamUi(){$('qt0').classList.toggle('on',!wantTeam);$('qt1').classList.toggle('on',wantTeam);$('qtt').textContent=wantTeam?'청팀: 첫째와 셋째, 홍팀: 둘째와 넷째. 같은 편은 피해를 주지 않아요.':'마지막까지 남은 한 명이 이겨요.'}
