@@ -721,13 +721,13 @@ function update(dt){
 
 function endGame(){
  state='end';$('slots').classList.add('hide');$('skills').classList.add('hide');$('spslot').classList.add('hide');$('ultslot').classList.add('hide');$('pauseBtn').classList.add('hide');joy.id=null;
- const lose=player.tagger||player.jailed,bonus=lose?0:200,safe=Math.floor(stat.safe),left=runners().length;
+ const sole=ents.filter(o=>!o.tagger&&!o.jailed).length===1,SB=sole?500:200,lose=player.tagger||player.jailed,bonus=lose?0:SB,safe=Math.floor(stat.safe),left=runners().length;
  const earned=safe+stat.coins*10+stat.tags*15+stat.resc*40+bonus+(stat.lastB||0)+(stat.firstB||0);
  S.coins+=earned;
- const ups=[];for(const e of ents){if(e.isP)continue;if(e.remote){MP.res[e.id]=[e.tagger||e.jailed?1:0,Math.floor(e.safeS),e.coinN,e.tagsN,e.rescN||0,e.bonusN||0];continue}const a=S.ai[e.name];if(!a)continue;a.coins+=(e.bonusN||0)+Math.floor(e.safeS)+e.coinN*10+e.tagsN*15+(e.rescN||0)*40+(e.tagger||e.jailed?0:200);while(a.coins>=2000&&(a.lvs[e.kind]||1)<100){a.coins-=2000;a.lvs[e.kind]=(a.lvs[e.kind]||1)+1;ups.push(e.name+'('+KINDS[e.kind].n+') Lv'+a.lvs[e.kind])}}
+ const ups=[];for(const e of ents){if(e.isP)continue;if(e.remote){MP.res[e.id]=[e.tagger||e.jailed?1:0,Math.floor(e.safeS),e.coinN,e.tagsN,e.rescN||0,e.bonusN||0,sole?1:0];continue}const a=S.ai[e.name];if(!a)continue;a.coins+=(e.bonusN||0)+Math.floor(e.safeS)+e.coinN*10+e.tagsN*15+(e.rescN||0)*40+(e.tagger||e.jailed?0:SB);while(a.coins>=2000&&(a.lvs[e.kind]||1)<100){a.coins-=2000;a.lvs[e.kind]=(a.lvs[e.kind]||1)+1;ups.push(e.name+'('+KINDS[e.kind].n+') Lv'+a.lvs[e.kind])}}
  save();
- $('rtitle').textContent=lose?(left?(player.jailed?'감옥에서 끝났어!':'잡혔지만 잘했어!'):'모두 잡혔어!'):'끝까지 살아남았다!';
- $('rbody').innerHTML='안 잡힌 시간 '+safe+'초 → 🪙 '+safe+'<br>주운 코인 '+stat.coins+'개 → 🪙 '+stat.coins*10+'<br>친구 잡기 '+stat.tags+'번 → 🪙 '+stat.tags*15+'<br>'+(stat.lastB?'마지막 사람 잡기 → 🪙 300<br>':'')+(stat.firstB?'처음 술래 승리 보너스 → 🪙 200<br>':'')+(stat.resc?'친구 구출 '+stat.resc+'명 → 🪙 '+stat.resc*40+'<br>':'')+(lose?'':'생존 보너스 → 🪙 200<br>')+'<b>모두 🪙 '+earned+'</b> · 내 코인 🪙 '+S.coins+(S.coins>=1000&&cLv()<100?'<br>⬆ 로비에서 레벨업할 수 있어요!':'')+(ups.length?'<br><small>AI 레벨업: '+ups.join(', ')+'</small>':'');
+ $('rtitle').textContent=lose?(left?(player.jailed?'감옥에서 끝났어!':'잡혔지만 잘했어!'):'모두 잡혔어!'):(sole?'혼자 끝까지 살아남았다!':'끝까지 살아남았다!');
+ $('rbody').innerHTML='안 잡힌 시간 '+safe+'초 → 🪙 '+safe+'<br>주운 코인 '+stat.coins+'개 → 🪙 '+stat.coins*10+'<br>친구 잡기 '+stat.tags+'번 → 🪙 '+stat.tags*15+'<br>'+(stat.lastB?'마지막 사람 잡기 → 🪙 300<br>':'')+(stat.firstB?'처음 술래 승리 보너스 → 🪙 200<br>':'')+(stat.resc?'친구 구출 '+stat.resc+'명 → 🪙 '+stat.resc*40+'<br>':'')+(lose?'':(sole?'🏆 혼자 살아남은 보너스 → 🪙 500<br>':'생존 보너스 → 🪙 200<br>'))+'<b>모두 🪙 '+earned+'</b> · 내 코인 🪙 '+S.coins+(S.coins>=1000&&cLv()<100?'<br>⬆ 로비에서 레벨업할 수 있어요!':'')+(ups.length?'<br><small>AI 레벨업: '+ups.join(', ')+'</small>':'');
  show('result');
 }
 
@@ -1053,9 +1053,9 @@ function clientTick(dt){MP.idelay=MP.nr&&MP.nr.link&&MP.nr.link()==='dc'?110:(MP
  MP.nr.presence({in:[Math.round(v.x*100),Math.round(v.y*100),e.x|0,e.y|0,Math.round(e.ang*100),Math.round(e.face*100),e.moving?1:0,e.pv||0],a:actQ}).catch(()=>{});
  updateSlots();updateSkills()}
 function clientEnd(st){state='end';$('slots').classList.add('hide');$('skills').classList.add('hide');$('ultslot').classList.add('hide');$('pauseBtn').classList.add('hide');joy.id=null;
- const r=(st.res||{})[myId]||[1,0,0,0,0,0];const lose=!!r[0],earned=r[1]+r[2]*10+r[3]*15+r[4]*40+(lose?0:200)+(r[5]||0);S.coins+=earned;save();
- $('rtitle').textContent=lose?'잡혔지만 잘했어!':'끝까지 살아남았다!';
- $('rbody').innerHTML='안 잡힌 시간 '+r[1]+'초 → 🪙 '+r[1]+'<br>주운 코인 '+r[2]+'개 → 🪙 '+r[2]*10+'<br>친구 잡기 '+r[3]+'번 → 🪙 '+r[3]*15+'<br>'+(r[4]?'친구 구출 '+r[4]+'명 → 🪙 '+r[4]*40+'<br>':'')+(r[5]?'술래 보너스 → 🪙 '+r[5]+'<br>':'')+(lose?'':'생존 보너스 → 🪙 200<br>')+'<b>모두 🪙 '+earned+'</b> · 내 코인 🪙 '+S.coins;
+ const r=(st.res||{})[myId]||[1,0,0,0,0,0];const lose=!!r[0],earned=r[1]+r[2]*10+r[3]*15+r[4]*40+(lose?0:(r[6]?500:200))+(r[5]||0);S.coins+=earned;save();
+ $('rtitle').textContent=lose?'잡혔지만 잘했어!':(r[6]?'혼자 끝까지 살아남았다!':'끝까지 살아남았다!');
+ $('rbody').innerHTML='안 잡힌 시간 '+r[1]+'초 → 🪙 '+r[1]+'<br>주운 코인 '+r[2]+'개 → 🪙 '+r[2]*10+'<br>친구 잡기 '+r[3]+'번 → 🪙 '+r[3]*15+'<br>'+(r[4]?'친구 구출 '+r[4]+'명 → 🪙 '+r[4]*40+'<br>':'')+(r[5]?'술래 보너스 → 🪙 '+r[5]+'<br>':'')+(lose?'':(r[6]?'🏆 혼자 살아남은 보너스 → 🪙 500<br>':'생존 보너스 → 🪙 200<br>'))+'<b>모두 🪙 '+earned+'</b> · 내 코인 🪙 '+S.coins;
  show('result')}
 /* room & lobby */
 const RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
