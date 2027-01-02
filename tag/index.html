@@ -237,7 +237,7 @@ const lvMul=l=>1+.5*(l-1)/99;
 function equipPet(k){if(S.pets.includes(k))return;while(S.pets.length>=petSlots())S.pets.shift();S.pets.push(k)}
 function togglePet(k){if(k==='none'){S.pets=[];return}if(S.pets.includes(k))S.pets=S.pets.filter(x=>x!==k);else equipPet(k)}
 while(S.pets.length>petSlots())S.pets.shift();
-const SK={blob:{n:'말랑 쏙',e:'💧',d:'5초 동안 작아지고 빨라져요. 한 번 더 누르면 2배 더 빨라지지만 시간이 2배로 줄어요'},bunny:{n:'깡충 점프',e:'🥕',d:'장애물을 뛰어넘어요(2번 연속)'},bear:{n:'꿀 폭탄',e:'🍯',d:'누르고 있으면 앞쪽 반원으로 꿀을 계속 던져요 (최대 3초)'},cat:{n:'지붕 타기',e:'🏠',d:'집 근처에서 지붕 위로! 다시 누르면 내려와요 (최대 4초)'},frog:{n:'왕점프',e:'🐸',d:'톡 누르면 방향키 쪽으로 바로 점프(대기 절반), 꾹 누를수록 멀리! 꽉 차면 자동 점프, 집 위에 떨어지면 5초 지붕 위'},penguin:{n:'배 미끄럼',e:'🛷',d:'쭉 미끄러지고, 술래랑 부딪히면 날려버려요'},fox:{n:'변신술',e:'🌳',d:'10초 동안 나무나 바위로 변신 (술래가 닿아도 안 풀려요)'},tiger:{n:'호랑이 돌진',e:'🐅',d:'3초 동안 아주 빨리 달려요. 시민일 때 부딪힌 술래는 튕겨나가요'},hippo:{n:'잠수·물 뿜기',e:'🤿',d:'연못에서는 4초 잠수(안 보이고 안 잡혀요), 밖에서는 앞으로 물을 뿜어 술래를 밀고 느리게'},panda:{n:'쿵푸',e:'🥋',d:'5초 동안 근처 술래를 2초 어질어질'}};
+const SK={blob:{n:'말랑 쏙',e:'💧',d:'5초 동안 작아지고 빨라져요. 뒤 3초는 더 작아져서 안 잡혀요. 끝나면 1초 동안 거대해져서 주변을 모두 밀어내요. 한 번 더 누르면 2배 빨라지지만 시간이 2배로 줄고 거대해지기는 없어요'},bunny:{n:'깡충 점프',e:'🥕',d:'장애물을 뛰어넘어요(2번 연속)'},bear:{n:'꿀 폭탄',e:'🍯',d:'누르고 있으면 앞쪽 반원으로 꿀을 계속 던져요 (최대 3초)'},cat:{n:'지붕 타기',e:'🏠',d:'집 근처에서 지붕 위로! 다시 누르면 내려와요 (최대 4초)'},frog:{n:'왕점프',e:'🐸',d:'톡 누르면 방향키 쪽으로 바로 점프(대기 절반), 꾹 누를수록 멀리! 꽉 차면 자동 점프, 집 위에 떨어지면 5초 지붕 위'},penguin:{n:'배 미끄럼',e:'🛷',d:'쭉 미끄러지고, 술래랑 부딪히면 날려버려요'},fox:{n:'변신술',e:'🌳',d:'10초 동안 나무나 바위로 변신 (술래가 닿아도 안 풀려요)'},tiger:{n:'호랑이 돌진',e:'🐅',d:'3초 동안 아주 빨리 달려요. 시민일 때 부딪힌 술래는 튕겨나가요'},hippo:{n:'잠수·물 뿜기',e:'🤿',d:'연못에서는 4초 잠수(안 보이고 안 잡혀요), 밖에서는 앞으로 물을 뿜어 술래를 밀고 느리게'},panda:{n:'쿵푸',e:'🥋',d:'5초 동안 근처 술래를 2초 어질어질'}};
 const PSK={dog:{n:'질주',e:'💨'},chick:{n:'왕닭',e:'🐓'},kitty:{n:'살금살금',e:'🐾'},duck:{n:'오리 날기',e:'🦆'},dragon:{n:'불 뿜기',e:'🔥'}};
 const PCD=45,SPRICE=500,SPACK=10;
 const SKCD={blob:'14초',bunny:'2번 쓰면 12초',bear:'14초',cat:'지붕에 있던 시간만큼 (최대 15초, 최소 3초)',frog:'10초 (톡 점프는 5초)',penguin:'7초',fox:'15초',panda:'15초',tiger:'14초',hippo:'14초'};
@@ -419,8 +419,8 @@ const MOVE_SK=['bunny','frog','penguin'];
 function useSkill(e,c){
  if(!skReady(e))return false;const k=e.kind;
  if(MOVE_SK.includes(k)&&(e.stun>0||e.fx.frozen>0||e.lock>0||e.air||e.slide||e.flee||e.roof>0))return false;
- if(k==='blob'){if(e.small>0){e.smallBoost=!e.smallBoost;if(e.isP)toast(e.smallBoost?'💧 2배 더 빨리! (시간이 2배로 줄어요)':'💧 보통 속도로',1.1);return true}e.small=5;e.r=12;e.smallBoost=false;e.sk.cd=14}
- else if(k==='bunny'){startAir(e,221,.42);e.sk.ch--;if(e.sk.ch<=0)e.sk.cd=12}
+ if(k==='blob'){if(e.small>0){e.smallBoost=!e.smallBoost;if(!e.noGiant&&e.isP)toast('💧 2배 더 빨리! (대신 마지막에 거대해지기는 없어요)',1.4);else if(e.isP)toast(e.smallBoost?'💧 2배 더 빨리!':'💧 보통 속도로',1.1);e.noGiant=true;return true}e.small=5;e.r=12;e.smallBoost=false;e.noGiant=false;e.tiny=false;e.sk.cd=14}
+ else if(k==='bunny'){startAir(e,309,.5);e.sk.ch--;if(e.sk.ch<=0)e.sk.cd=12}
  else if(k==='bear'){e.hh={t:0,next:0,max:(e.isP||e.remote)?3:1.4,hold:true}}
  else if(k==='cat'){if(e.roof>0){const used=4-e.roof;e.roof=0;e.catRoof=false;roofDown(e);e.sk.cd=Math.max(3,15*used/4);if(e.isP)toast('대기 '+Math.ceil(e.sk.cd)+'초',1);return true}const nx=clamp(e.x,BX+20,BX+BW-20),ny=clamp(e.y,BY+20,BY+BH-20);if(Math.hypot(nx-e.x,ny-e.y)>220){if(e.isP)toast('집 가까이에서 써야 해요',1.3);return false}e.roof=4;e.x=nx;e.y=ny;e.pv=(e.pv||0)+1;e.air=null;e.slide=null;burst(nx,ny,'#b9a2ff',14);e.catRoof=true}
  else if(k==='frog'){c=clamp(c||0,0,1);const tap=c<.15;if(tap)c=0;if(e.isP){const v=inputVec();if(v.x||v.y)e.ang=Math.atan2(v.y,v.x)}else if(e.remote&&e.cin&&(e.cin[0]||e.cin[1]))e.ang=Math.atan2(e.cin[1],e.cin[0]);startAir(e,1176*(.5+.5*c),.55+.45*c);if(c>=.999)e.air.roofLand=true;e.sk.cd=tap?5:10}
@@ -449,7 +449,7 @@ function duckLand(e){const onHouse=e.x>BX&&e.x<BX+BW&&e.y>BY&&e.y<BY+BH;
  burst(e.x,e.y,'#ffeb80',12);if(e.isP)for(const q of pets){q.x=e.x-20;q.y=e.y}}
 function jumpPreview(){const e=player;if(!e||state!=='play'||e.out>0||e.jailed||e.air||e.roof>0||e.fly>0)return null;let d=0,full=false,c=0;
  if(e.kind==='frog'&&e.chg!=null){c=Math.min(1,e.chg/1.5);if(c<.15)c=0;d=1176*(.5+.5*c);full=c>=.999}
- else if(e.kind==='bunny'){let ok=false;try{ok=MPC?(e.sk&&e.sk.ch>0):skReady(e)}catch(_){ok=false}if(!ok||e.stun>0||e.fx.frozen>0||e.lock>0||e.slide||e.flee)return null;d=221}
+ else if(e.kind==='bunny'){let ok=false;try{ok=MPC?(e.sk&&e.sk.ch>0):skReady(e)}catch(_){ok=false}if(!ok||e.stun>0||e.fx.frozen>0||e.lock>0||e.slide||e.flee)return null;d=309}
  else return null;
  const v=inputVec();const a=(v.x||v.y)?Math.atan2(v.y,v.x):e.ang;const x=clamp(e.x+Math.cos(a)*d,e.r,W-e.r),y=clamp(e.y+Math.sin(a)*d,e.r,H-e.r);
  return {x,y,c,full,frog:e.kind==='frog',house:x>BX&&x<BX+BW&&y>BY&&y<BY+BH}}
@@ -462,10 +462,13 @@ function drawJumpMark(now){const j=jumpPreview();if(!j)return;const e=player,u=1
  cx.restore()}
 function roofDown(e){const c=[{x:BX-40,y:e.y},{x:BX+BW+40,y:e.y},{x:e.x,y:BY-40},{x:e.x,y:BY+BH+40}].map(q=>({x:clamp(q.x,30,W-30),y:clamp(q.y,30,H-30)}));c.sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y));
  let q=c.find(q=>!blocked(q.x,q.y,e.r+2));if(!q)q=freeSpot();e.x=q.x;e.y=q.y;e.pv=(e.pv||0)+1;e.wasIn=false;burst(e.x,e.y,'#b9a2ff',12);if(e.isP)toast('지붕에서 내려왔다',1.1)}
+function blobShove(e,rad,big){for(const o of ents){if(o===e||o.out>0||o.jailed||o.roof>0||o.fly>0||o.air)continue;const d=Math.hypot(o.x-e.x,o.y-e.y);if(d>rad+o.r)continue;const dd=d||1,v=big?760:520;o.kb={vx:(o.x-e.x)/dd*v,vy:(o.y-e.y)/dd*v,t:big?.35:.2}}if(big)burst(e.x,e.y,'#7fd1ff',26)}
 function skTick(e,dt){
  if(e.sk.cd>0){e.sk.cd-=dt;if(e.sk.cd<=0&&e.kind==='bunny')e.sk.ch=2}
  for(const k in e.pcd)if(e.pcd[k]>0)e.pcd[k]-=dt;
- if(e.small>0){e.small-=dt*(e.smallBoost?2:1);if(e.small<=0){e.r=18;e.smallBoost=false}}
+ if(e.small>0){e.small-=dt*(e.smallBoost?2:1);const tn=e.small>0&&e.small<=3&&e.kind==='blob';if(tn&&!e.tiny){e.tiny=true;e.r=8;burst(e.x,e.y,'#7fd1ff',10);if(e.isP)toast('🫧 더 작아졌어요! 3초 동안 안 잡혀요',1.2)}
+  if(e.small<=0){e.small=0;e.tiny=false;e.smallBoost=false;if(!e.noGiant&&e.kind==='blob'&&!e.jailed&&!(e.out>0)){e.giant=1;e.r=36;blobShove(e,190,true);if(e.isP)toast('💥 거대 말랑이! 다 밀어내요',1.2)}else e.r=18;e.noGiant=false}}
+  if(e.giant>0){e.giant-=dt;blobShove(e,e.r+26,false);if(e.giant<=0){e.giant=0;e.r=18}}
  if(e.scd>0)e.scd-=dt;if(e.rocket>0)e.rocket-=dt;if(e.mag>0)e.mag-=dt;
  if(e.tdash>0)e.tdash-=dt;if(e.dive>0)e.dive-=dt;
  if(e.stealth>0)e.stealth-=dt;if(e.sneak>0)e.sneak-=dt;if(e.slowT>0)e.slowT-=dt;if(e.revealT>0)e.revealT-=dt;if(e.burn>0)e.burn-=dt;if(e.dash>0)e.dash-=dt;if(e.kf>0)e.kf-=dt;if(e.chickT>0)e.chickT-=dt;
@@ -531,7 +534,7 @@ function useUlt(e){if(e&&e.tagger)return useTUlt(e);if(!e||e.tagger||e.jailed||e
  const k=e.kind,T=taggers().filter(t=>t!==e),near=R=>T.filter(t=>dist(t,e)<R);let nt=null,nd=1e9;for(const t of T){const d=dist(t,e);if(d<nd){nd=d;nt=t}}
  const away=()=>{if(nt)e.ang=Math.atan2(e.y-nt.y,e.x-nt.x)},push=(t,v,tt)=>{const d=dist(t,e)||1;t.kb={vx:(t.x-e.x)/d*v,vy:(t.y-e.y)/d*v,t:tt}};
  e.ultP-=3;e.fx.frozen=0;e.iceSafe=false;e.stun=0;e.lock=0;
- if(k==='blob'){for(const t of near(340))t.slowT=3.5;e.small=2.8;e.r=12}
+ if(k==='blob'){for(const t of near(340))t.slowT=3.5;e.small=2.8;e.r=12;e.noGiant=true}
  else if(k==='bunny'){for(const t of near(360))t.stun=Math.max(t.stun,1.4);away();e.air=null;startAir(e,392,.55)}
  else if(k==='bear'){for(const t of T){honeys.push({x:t.x,y:t.y,r:95,t:4.2,team:false});t.slowT=Math.max(t.slowT,2.8)}e.dash=2.8}
  else if(k==='cat'){for(const t of near(270)){t.stun=Math.max(t.stun,1.4);push(t,560,.3)}e.stealth=2.8;e.sneak=1.4}
@@ -698,7 +701,7 @@ function update(dt){
  }
  for(const t of taggers()){if(t.stun>0||t.fx.frozen>0||(t.kb&&t.kb.t>0)||t.air||t.roof>0||t.flee||t.fly>0)continue;
   for(const o of ents){
-   if(o.tagger||o.jailed||o.out>0||o.safeT>0||o.iceSafe||o.fx.ghost>0||o.air||o.roof>0||o.fly>0||o.dive>0||dist(t,o)>t.r+o.r)continue;
+   if(o.tagger||o.jailed||o.out>0||o.safeT>0||o.iceSafe||o.fx.ghost>0||o.air||o.roof>0||o.fly>0||o.tiny||o.giant>0||o.dive>0||dist(t,o)>t.r+o.r)continue;
    if(o.disg)continue;
    if(o.thawT>0){t.stun=3;o.safeT=1.2;o.thawT=0;burst(t.x,t.y,'#7a5cff',16);if(t.isP)toast('풀리자마자 잡기는 반칙! 3초 멈춤',2);else if(o.isP)toast(t.name+' 반칙! 3초 멈춤. 도망쳐!',2);else toast(t.name+' 반칙! 3초 멈춤',1.4);break}
    if(o.fx.shield>0&&!(t.kf>0)){burst(o.x,o.y,'#ff9fc8',16);
